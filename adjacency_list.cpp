@@ -142,7 +142,7 @@ void adjacency_list::display_lists() {
 
 }
 
-void adjacency_list::prim(int** parent_p,bool print) {
+void adjacency_list::prim(int** parent_p, bool print, OperationMetrics* metrics) {
     if (numVertices == 0){
         return;
     } else if(numVertices == 1){
@@ -171,16 +171,21 @@ void adjacency_list::prim(int** parent_p,bool print) {
     key[0] = 0;
 
     while (pq->is_not_empty()) {
+        if (metrics) metrics->heap_operations++;
         pq->create_heap();
+        if (metrics) metrics->heap_operations++;
         auto elem = pq->pop();
         int u = elem->vertex;
 
         mstSet[u] = true;
         auto list = adjacency_lists[u]->get_head();
         while (list) {
+            if (metrics) metrics->edge_accesses++;
             int v = list->value.neighbour;
             int weight = list->value.weight;
+            if (metrics) metrics->comparisons++;
             if (!mstSet[v] && weight < key[v]) {
+                if (metrics) metrics->relaxations++;
                 key[v] = weight;
                 parent[v] = u;
                 pq->primVertices[pq->position[v]]->key = weight;
@@ -195,7 +200,7 @@ void adjacency_list::prim(int** parent_p,bool print) {
     }
 }
 
-void adjacency_list::kruskal(kruskal_edge*** mst_p ,bool print) {
+void adjacency_list::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* metrics) {
     if (numVertices == 0){
         return;
     } else if(numVertices == 1){
@@ -206,6 +211,7 @@ void adjacency_list::kruskal(kruskal_edge*** mst_p ,bool print) {
     for (int u = 0; u < numVertices; u++) {
         auto elem = adjacency_lists[u]->get_head();
         while(elem) {
+            if (metrics) metrics->edge_accesses++;
             int v = elem->value.neighbour;
             int weight = elem->value.weight;
             edges[edge] = new kruskal_edge(v,u, weight);
@@ -216,7 +222,7 @@ void adjacency_list::kruskal(kruskal_edge*** mst_p ,bool print) {
 
 
 
-    Sort::quickSortEdges(edges,0,(2*numEdges)-1);
+    Sort::quickSortEdges(edges,0,(2*numEdges)-1, metrics);
 
     Subset** subsets = new Subset * [numVertices];
 
@@ -234,15 +240,17 @@ void adjacency_list::kruskal(kruskal_edge*** mst_p ,bool print) {
     int edgeCount = 0;
 
     for (int i = 0; i< numEdges*2;i++) {
+        if (metrics) metrics->edge_accesses++;
         int u = edges[i]->u;
         int v = edges[i]->v;
 
-        int uParent = findSet(subsets, u);
-        int vParent = findSet(subsets, v);
+        int uParent = findSet(subsets, u, metrics);
+        int vParent = findSet(subsets, v, metrics);
 
+        if (metrics) metrics->comparisons++;
         if (uParent != vParent) {
             mst[edgeCount] = edges[i];
-            unionSets(subsets, uParent, vParent);
+            unionSets(subsets, uParent, vParent, metrics);
             edgeCount++;
         }
 
@@ -257,7 +265,7 @@ void adjacency_list::kruskal(kruskal_edge*** mst_p ,bool print) {
     }
 }
 
-void adjacency_list::dijkstra(int source, int end,int** parent_p, int** distance_p, bool print) {
+void adjacency_list::dijkstra(int source, int end, int** parent_p, int** distance_p, bool print, OperationMetrics* metrics) {
     if (source > numVertices-1 || source < 0 || end > numVertices-1 || end < 0){
         return;
     }
@@ -296,7 +304,9 @@ void adjacency_list::dijkstra(int source, int end,int** parent_p, int** distance
     pq->dijkstraVertices[source]->parent = -1;
 
     while (pq->is_not_empty()) {
+        if (metrics) metrics->heap_operations++;
         pq->create_heap();
+        if (metrics) metrics->heap_operations++;
         auto vertex = pq->pop_min();
         int u = vertex->index;
 
@@ -308,10 +318,13 @@ void adjacency_list::dijkstra(int source, int end,int** parent_p, int** distance
 
         auto elem = adjacency_lists[u]->get_head();
         while(elem) {
+            if (metrics) metrics->edge_accesses++;
             int v = elem->value.neighbour;
             int weight = elem->value.weight;
 
+            if (metrics) metrics->comparisons++;
             if (distance[u] + weight < distance[v]) {
+                if (metrics) metrics->relaxations++;
                 distance[v] = distance[u] + weight;
                 pq->dijkstraVertices[pq->position[v]]->distance = distance[v];
                 pq->dijkstraVertices[pq->position[v]]->parent = u;
@@ -328,7 +341,7 @@ void adjacency_list::dijkstra(int source, int end,int** parent_p, int** distance
     delete pq;
 }
 
-void adjacency_list::bellman_ford(int source, int end,int** parent_p,int** distance_p, bool print) {
+void adjacency_list::bellman_ford(int source, int end, int** parent_p, int** distance_p, bool print, OperationMetrics* metrics) {
     if (source > numVertices-1 || source < 0 || end > numVertices-1 || end < 0){
         return;
     }
@@ -362,6 +375,7 @@ void adjacency_list::bellman_ford(int source, int end,int** parent_p,int** dista
     for (int u = 0; u < numVertices; u++) {
         auto elem = adjacency_lists[u]->get_head();
         while(elem) {
+            if (metrics) metrics->edge_accesses++;
             int v = elem->value.neighbour;
             int weight = elem->value.weight;
             edges[edge] = new kruskal_edge(u,v, weight);
@@ -373,11 +387,14 @@ void adjacency_list::bellman_ford(int source, int end,int** parent_p,int** dista
     int u, v, w;
     for (int i = 1; i <= numVertices - 1; ++i) {
         for (int j = 0; j < numEdges; ++j) {
+            if (metrics) metrics->edge_accesses++;
             u = edges[j]->u;
             v = edges[j]->v;
             w = edges[j]->weight;
 
+            if (metrics) metrics->comparisons++;
             if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
+                if (metrics) metrics->relaxations++;
                 distance[v] = distance[u] + w;
                 parent[v] = u;
             }
@@ -491,10 +508,11 @@ void adjacency_list::printKruskal() {
     delete[] mst;
 }
 
-void adjacency_list::unionSets(Subset **subsets, int x, int y) {
-    int xRoot = findSet(subsets, x);
-    int yRoot = findSet(subsets, y);
+void adjacency_list::unionSets(Subset **subsets, int x, int y, OperationMetrics* metrics) {
+    int xRoot = findSet(subsets, x, metrics);
+    int yRoot = findSet(subsets, y, metrics);
 
+    if (metrics) metrics->comparisons += 2;
     if (subsets[xRoot]->rank < subsets[yRoot]->rank) {
         subsets[xRoot]->parent = yRoot;
     } else if (subsets[xRoot]->rank > subsets[yRoot]->rank) {
@@ -506,9 +524,10 @@ void adjacency_list::unionSets(Subset **subsets, int x, int y) {
 
 }
 
-int adjacency_list::findSet(Subset **subsets, int i) {
+int adjacency_list::findSet(Subset **subsets, int i, OperationMetrics* metrics) {
+    if (metrics) metrics->comparisons++;
     if (subsets[i]->parent != i) {
-        subsets[i]->parent = findSet(subsets, subsets[i]->parent);
+        subsets[i]->parent = findSet(subsets, subsets[i]->parent, metrics);
     }
     return subsets[i]->parent;
 }
@@ -645,4 +664,23 @@ void adjacency_list::generate_graph(int vertices) {
 
 void adjacency_list::setNumEdges(int numEdges) {
     adjacency_list::numEdges = numEdges;
+}
+
+int adjacency_list::getNumVertices() const {
+    return numVertices;
+}
+
+int adjacency_list::getNumEdges() const {
+    return numEdges;
+}
+
+size_t adjacency_list::memory_bytes() const {
+    size_t bytes = numVertices * sizeof(double_linked_list*);
+    for (int i = 0; i < numVertices; ++i) {
+        if (adjacency_lists && adjacency_lists[i]) {
+            bytes += sizeof(double_linked_list);
+            bytes += adjacency_lists[i]->length * sizeof(double_linked_list::dll_elem);
+        }
+    }
+    return bytes;
 }

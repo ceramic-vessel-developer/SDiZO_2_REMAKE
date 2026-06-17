@@ -8,12 +8,14 @@
 
 #include "incidence_matrix.h"
 #include "adjacency_list.h"
+#include "edge_list.h"
 #include <cstdio>
 
 class menu_helper {
 private:
     incidence_matrix* matrix_graph = nullptr;
     adjacency_list* list_graph = nullptr;
+    edge_list* edge_graph = nullptr;
 public:
     menu_helper();
     ~menu_helper();

@@ -8,7 +8,9 @@
 #include <string>
 #include <cstdio>
 #include <vector>
+#include <cstddef>
 #include "kruskal_edge.h"
+#include "metrics.h"
 
 class incidence_matrix {
 private:
@@ -33,18 +35,20 @@ public:
     int are_connected(int start,int end);
     void displayMatrix();
 
-    void prim(int** parent_p = nullptr, int** key_p = nullptr, bool print = false);
-    void kruskal(kruskal_edge*** mst_p = nullptr, bool print = false);
-    void dijkstra(int source, int end,int** parent_p = nullptr, int** distance_p = nullptr, bool print = false);
-    void bellman_ford(int source, int end,int** parent_p = nullptr, int** distance_p = nullptr, bool print = false);
+    void prim(int** parent_p = nullptr, int** key_p = nullptr, bool print = false, OperationMetrics* metrics = nullptr);
+    void kruskal(kruskal_edge*** mst_p = nullptr, bool print = false, OperationMetrics* metrics = nullptr);
+    void dijkstra(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
+                  OperationMetrics* metrics = nullptr);
+    void bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
+                      OperationMetrics* metrics = nullptr);
 
     void printDijkstra(int source, int end);
     void printPrim();
     void printKruskal();
     void print_bellman_ford(int source, int end);
 
-    int findSet(Subset **subsets, int i);
-    void unionSets(Subset **subsets, int x, int y);
+    int findSet(Subset **subsets, int i, OperationMetrics* metrics = nullptr);
+    void unionSets(Subset **subsets, int x, int y, OperationMetrics* metrics = nullptr);
 
     int getNumVertices() const;
 
@@ -53,6 +57,8 @@ public:
     void generate_matrix(int vertices);
 
     void setNumEdges(int numEdges);
+
+    size_t memory_bytes() const;
 
 };
 

@@ -303,7 +303,7 @@ int incidence_matrix::getNumEdges() const {
     return numEdges;
 }
 
-void incidence_matrix::prim(int** parent_p, int** key_p , bool print ) {
+void incidence_matrix::prim(int** parent_p, int** key_p, bool print, OperationMetrics* metrics) {
     if (numVertices == 0){
         return;
     } else if(numVertices == 1){
@@ -335,7 +335,9 @@ void incidence_matrix::prim(int** parent_p, int** key_p , bool print ) {
     key[0] = 0;
 
     while (pq->is_not_empty()) {
+        if (metrics) metrics->heap_operations++;
         pq->create_heap();
+        if (metrics) metrics->heap_operations++;
         auto elem = pq->pop();
         int u = elem->vertex;
 
@@ -344,9 +346,11 @@ void incidence_matrix::prim(int** parent_p, int** key_p , bool print ) {
         mstSet[u] = true;
 
         for (int e = 0; e < numEdges; e++) {
+            if (metrics) metrics->edge_accesses++;
             int v = -1;
             if (matrix[e][u] != 0) {
                 for (int i = 0; i < numVertices; i++) {
+                    if (metrics) metrics->comparisons++;
                     if (matrix[e][i] == 1 && i != u) {
                         v = i;
                         break;
@@ -354,10 +358,14 @@ void incidence_matrix::prim(int** parent_p, int** key_p , bool print ) {
                 }
             }
 
-            if (v != -1 && !mstSet[v] && weights[e] < key[v]) {
-                key[v] = weights[e];
-                parent[v] = u;
-                pq->primVertices[pq->position[v]]->key = weights[e];
+            if (v != -1) {
+                if (metrics) metrics->comparisons++;
+                if (!mstSet[v] && weights[e] < key[v]) {
+                    if (metrics) metrics->relaxations++;
+                    key[v] = weights[e];
+                    parent[v] = u;
+                    pq->primVertices[pq->position[v]]->key = weights[e];
+                }
             }
         }
     }
@@ -369,7 +377,7 @@ void incidence_matrix::prim(int** parent_p, int** key_p , bool print ) {
     delete pq;
 }
 
-void incidence_matrix::kruskal(kruskal_edge*** mst_p, bool print) {
+void incidence_matrix::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* metrics) {
     if (numVertices == 0){
         return;
     } else if(numVertices == 1){
@@ -383,6 +391,7 @@ void incidence_matrix::kruskal(kruskal_edge*** mst_p, bool print) {
     kruskal_edge** edges = new kruskal_edge * [numEdges];
 
     for (int e = 0; e < numEdges; e++) {
+        if (metrics) metrics->edge_accesses++;
         v = -1;
         u = -1;
         for (int i = 0; i < numVertices; ++i) {
@@ -401,7 +410,7 @@ void incidence_matrix::kruskal(kruskal_edge*** mst_p, bool print) {
 
 
 
-    Sort::quickSortEdges(edges,0,numEdges-1);
+    Sort::quickSortEdges(edges,0,numEdges-1, metrics);
 
     Subset** subsets = new Subset * [numVertices];
 
@@ -420,15 +429,17 @@ void incidence_matrix::kruskal(kruskal_edge*** mst_p, bool print) {
     int edgeCount = 0;
 
     for (int i = 0; i< numEdges;i++) {
+        if (metrics) metrics->edge_accesses++;
         int u = edges[i]->u;
         int v = edges[i]->v;
 
-        int uParent = findSet(subsets, u);
-        int vParent = findSet(subsets, v);
+        int uParent = findSet(subsets, u, metrics);
+        int vParent = findSet(subsets, v, metrics);
 
+        if (metrics) metrics->comparisons++;
         if (uParent != vParent) {
             mst[edgeCount] = edges[i];
-            unionSets(subsets, uParent, vParent);
+            unionSets(subsets, uParent, vParent, metrics);
             edgeCount++;
         }
 
@@ -444,7 +455,7 @@ void incidence_matrix::kruskal(kruskal_edge*** mst_p, bool print) {
 
 }
 
-void incidence_matrix::bellman_ford(int source, int end,int** parent_p, int** distance_p, bool print) {
+void incidence_matrix::bellman_ford(int source, int end, int** parent_p, int** distance_p, bool print, OperationMetrics* metrics) {
     if (source > numVertices-1 || source < 0 || end > numVertices-1 || end < 0){
         return;
     }
@@ -479,6 +490,7 @@ void incidence_matrix::bellman_ford(int source, int end,int** parent_p, int** di
     kruskal_edge** edges = new kruskal_edge * [numEdges];
 
     for (int e = 0; e < numEdges; e++) {
+        if (metrics) metrics->edge_accesses++;
         v = -1;
         u = -1;
         for (int i = 0; i < numVertices; ++i) {
@@ -499,10 +511,13 @@ void incidence_matrix::bellman_ford(int source, int end,int** parent_p, int** di
 
     for (int i = 0; i < numVertices - 1; ++i) {
         for (int j = 0; j< numEdges;j++) {
+            if (metrics) metrics->edge_accesses++;
             u = edges[j]->u;
             v = edges[j]->v;
             w = weights[j];
+            if (metrics) metrics->comparisons++;
             if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
+                if (metrics) metrics->relaxations++;
                 distance[v] = distance[u] + w;
                 parent[v] = u;
             }
@@ -544,7 +559,7 @@ void incidence_matrix::printPrim() {
     delete[] parent;
 }
 
-void incidence_matrix::dijkstra(int source, int end,int** parent_p, int** distance_p, bool print) {
+void incidence_matrix::dijkstra(int source, int end, int** parent_p, int** distance_p, bool print, OperationMetrics* metrics) {
     if (source > numVertices-1 || source < 0 || end > numVertices-1 || end < 0){
         return;
     }
@@ -579,16 +594,20 @@ void incidence_matrix::dijkstra(int source, int end,int** parent_p, int** distan
     pq->dijkstraVertices[source]->parent = -1;
 
     while (pq->is_not_empty()) {
+        if (metrics) metrics->heap_operations++;
         pq->create_heap();
+        if (metrics) metrics->heap_operations++;
         auto elem = pq->pop_min();
         int u = elem->index;
 
 
         for (int e = 0; e < numEdges; e++) {
+            if (metrics) metrics->edge_accesses++;
             if (matrix[e][u] == 1) {
                 int v = -1;
 
                 for (int j = 0; j < numVertices; j++) {
+                    if (metrics) metrics->comparisons++;
                     if (matrix[e][j] == -1 ) {
                         v = j;
                         break;
@@ -598,7 +617,9 @@ void incidence_matrix::dijkstra(int source, int end,int** parent_p, int** distan
                 if (v != -1) {
                     int weight = weights[e];
 
+                    if (metrics) metrics->comparisons++;
                     if (dist[u] + weight < dist[v]) {
+                        if (metrics) metrics->relaxations++;
                         dist[v] = dist[u] + weight;
                         pq->dijkstraVertices[pq->position[v]]->distance = dist[v];
                         pq->dijkstraVertices[pq->position[v]]->parent = u;
@@ -681,17 +702,19 @@ void incidence_matrix::printKruskal() {
     delete[] mst;
 }
 
-int incidence_matrix::findSet(Subset **subsets, int i) {
+int incidence_matrix::findSet(Subset **subsets, int i, OperationMetrics* metrics) {
+    if (metrics) metrics->comparisons++;
     if (subsets[i]->parent != i) {
-        subsets[i]->parent = findSet(subsets, subsets[i]->parent);
+        subsets[i]->parent = findSet(subsets, subsets[i]->parent, metrics);
     }
     return subsets[i]->parent;
 }
 
-void incidence_matrix::unionSets(Subset **subsets, int x, int y) {
-    int xRoot = findSet(subsets, x);
-    int yRoot = findSet(subsets, y);
+void incidence_matrix::unionSets(Subset **subsets, int x, int y, OperationMetrics* metrics) {
+    int xRoot = findSet(subsets, x, metrics);
+    int yRoot = findSet(subsets, y, metrics);
 
+    if (metrics) metrics->comparisons += 2;
     if (subsets[xRoot]->rank < subsets[yRoot]->rank) {
         subsets[xRoot]->parent = yRoot;
     } else if (subsets[xRoot]->rank > subsets[yRoot]->rank) {
@@ -751,6 +774,13 @@ void incidence_matrix::print_bellman_ford(int source, int end) {
 
 void incidence_matrix::setNumEdges(int numEdges) {
     incidence_matrix::numEdges = numEdges;
+}
+
+size_t incidence_matrix::memory_bytes() const {
+    if (matrix == nullptr) {
+        return 0;
+    }
+    return numEdges * numVertices * sizeof(int) + numEdges * sizeof(int);
 }
 
 incidence_matrix::incidence_matrix() = default;

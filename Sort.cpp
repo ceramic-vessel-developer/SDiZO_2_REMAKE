@@ -4,11 +4,12 @@
 
 #include "Sort.h"
 
-int Sort::partition(kruskal_edge **arr, int low, int high) {
+int Sort::partition(kruskal_edge **arr, int low, int high, OperationMetrics* metrics) {
     int pivot = arr[high]->weight;
     int i = low - 1;
 
     for (int j = low; j <= high - 1; j++) {
+        if (metrics) metrics->comparisons++;
         if (arr[j]->weight <= pivot) {
             i++;
             swapEdges(&arr[i], &arr[j]);
@@ -19,12 +20,12 @@ int Sort::partition(kruskal_edge **arr, int low, int high) {
     return (i + 1);
 }
 
-void Sort::quickSortEdges(kruskal_edge **arr, int low, int high) {
+void Sort::quickSortEdges(kruskal_edge **arr, int low, int high, OperationMetrics* metrics) {
     if (low < high) {
-        int pivot = partition(arr, low, high);
+        int pivot = partition(arr, low, high, metrics);
 
-        quickSortEdges(arr, low, pivot - 1);
-        quickSortEdges(arr, pivot + 1, high);
+        quickSortEdges(arr, low, pivot - 1, metrics);
+        quickSortEdges(arr, pivot + 1, high, metrics);
     }
 
 }
