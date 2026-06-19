@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 18.03.2023.
-//
-
 #include <cstdlib>
 #include <ctime>
 #include <iostream>

@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 04.06.2023.
-//
-
 #ifndef SDIZO_2_MENU_HELPER_H
 #define SDIZO_2_MENU_HELPER_H
 

@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 04.06.2023.
-//
-
 #ifndef TEST_KRUSKAL_EDGE_H
 #define TEST_KRUSKAL_EDGE_H
 

@@ -165,10 +165,8 @@ void edge_list::prim(int** parent_p, bool print, OperationMetrics* metrics) {
     key[0] = 0;
 
     while (pq->is_not_empty()) {
-        if (metrics) metrics->heap_operations++;
-        pq->create_heap();
-        if (metrics) metrics->heap_operations++;
-        auto elem = pq->pop();
+        pq->create_heap(metrics);
+        auto elem = pq->pop(metrics);
         int u = elem->vertex;
 
         if (mstSet[u]) continue;
@@ -250,7 +248,11 @@ void edge_list::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* met
 
         if (metrics) metrics->comparisons++;
         if (uParent != vParent) {
-            mst[edgeIndex] = sortedEdges[i];
+            if (print) {
+                mst[edgeIndex] = new kruskal_edge(sortedEdges[i]->u, sortedEdges[i]->v, sortedEdges[i]->weight);
+            } else {
+                mst[edgeIndex] = sortedEdges[i];
+            }
             unionSets(subsets, uParent, vParent, metrics);
             edgeIndex++;
         }
@@ -260,6 +262,9 @@ void edge_list::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* met
         }
     }
 
+    for (int v = 0; v < numVertices; ++v) {
+        delete subsets[v];
+    }
     delete[] subsets;
     delete[] sortedEdges;
     if (!print) {
@@ -302,10 +307,8 @@ void edge_list::dijkstra(int source, int end, int** parent_p, int** distance_p, 
     pq->dijkstraVertices[source]->parent = -1;
 
     while (pq->is_not_empty()) {
-        if (metrics) metrics->heap_operations++;
-        pq->create_heap();
-        if (metrics) metrics->heap_operations++;
-        auto vertex = pq->pop_min();
+        pq->create_heap(metrics);
+        auto vertex = pq->pop_min(metrics);
         int u = vertex->index;
 
         if (visited[u]) {
@@ -351,12 +354,12 @@ void edge_list::dijkstra(int source, int end, int** parent_p, int** distance_p, 
     delete pq;
 }
 
-void edge_list::bellman_ford(int source, int end, int** parent_p, int** distance_p, bool print, OperationMetrics* metrics) {
+bool edge_list::bellman_ford(int source, int end, int** parent_p, int** distance_p, bool print, OperationMetrics* metrics) {
     if (source > numVertices - 1 || source < 0 || end > numVertices - 1 || end < 0) {
-        return;
+        return true;
     }
     if (numVertices == 0 || numVertices == 1) {
-        return;
+        return true;
     }
 
     int* distance;
@@ -377,29 +380,74 @@ void edge_list::bellman_ford(int source, int end, int** parent_p, int** distance
 
     distance[source] = 0;
 
-    for (int i = 1; i <= numVertices - 1; ++i) {
+    auto relax_edge = [&](int u, int v, int w) {
+        if (metrics) metrics->comparisons++;
+        if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
+            if (metrics) metrics->relaxations++;
+            distance[v] = distance[u] + w;
+            parent[v] = u;
+        }
+        if (!directed) {
+            if (metrics) metrics->comparisons++;
+            if (distance[v] != INT_MAX && distance[v] + w < distance[u]) {
+                if (metrics) metrics->relaxations++;
+                distance[u] = distance[v] + w;
+                parent[u] = v;
+            }
+        }
+    };
+
+    for (int i = 0; i < numVertices - 1; ++i) {
+        for (int j = 0; j < edgeCount; ++j) {
+            if (metrics) metrics->edge_accesses++;
+            relax_edge(edges[j]->u, edges[j]->v, edges[j]->weight);
+        }
+    }
+
+    bool negative_cycle = false;
+    for (int j = 0; j < edgeCount; ++j) {
+        if (metrics) metrics->edge_accesses++;
+        int u = edges[j]->u;
+        int v = edges[j]->v;
+        int w = edges[j]->weight;
+        if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
+            negative_cycle = true;
+            break;
+        }
+        if (!directed && distance[v] != INT_MAX && distance[v] + w < distance[u]) {
+            negative_cycle = true;
+            break;
+        }
+    }
+
+    if (negative_cycle) {
         for (int j = 0; j < edgeCount; ++j) {
             if (metrics) metrics->edge_accesses++;
             int u = edges[j]->u;
             int v = edges[j]->v;
             int w = edges[j]->weight;
-
-            if (metrics) metrics->comparisons++;
             if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
-                if (metrics) metrics->relaxations++;
-                distance[v] = distance[u] + w;
-                parent[v] = u;
+                distance[v] = INT_MIN;
             }
-
-            if (!directed) {
+            if (!directed && distance[v] != INT_MAX && distance[v] + w < distance[u]) {
+                distance[u] = INT_MIN;
+            }
+        }
+        for (int i = 0; i < numVertices - 1; ++i) {
+            for (int j = 0; j < edgeCount; ++j) {
                 if (metrics) metrics->edge_accesses++;
-                if (metrics) metrics->comparisons++;
-                if (distance[v] != INT_MAX && distance[v] + w < distance[u]) {
-                    if (metrics) metrics->relaxations++;
-                    distance[u] = distance[v] + w;
-                    parent[u] = v;
+                int u = edges[j]->u;
+                int v = edges[j]->v;
+                if (distance[u] == INT_MIN) {
+                    distance[v] = INT_MIN;
+                }
+                if (!directed && distance[v] == INT_MIN) {
+                    distance[u] = INT_MIN;
                 }
             }
+        }
+        for (int i = 0; i < numVertices; ++i) {
+            parent[i] = -1;
         }
     }
 
@@ -407,6 +455,7 @@ void edge_list::bellman_ford(int source, int end, int** parent_p, int** distance
         delete[] distance;
         delete[] parent;
     }
+    return !negative_cycle;
 }
 
 int edge_list::findSet(Subset** subsets, int i, OperationMetrics* metrics) {
@@ -475,7 +524,10 @@ void edge_list::printKruskal() {
     std::cout << "Minimum Spanning Tree:\n";
     std::cout << "Edge\tWeight\n";
     for (int i = 0; i < numVertices - 1; i++) {
-        std::cout << mst[i]->u << " - " << mst[i]->v << " \t " << mst[i]->weight << "\n";
+        if (mst[i]) {
+            std::cout << mst[i]->u << " - " << mst[i]->v << " \t " << mst[i]->weight << "\n";
+            delete mst[i];
+        }
     }
     delete[] mst;
 }
@@ -551,14 +603,16 @@ void edge_list::print_bellman_ford(int source, int end) {
     bellman_ford(source, end, &parent, &distance, true);
 
     std::cout << "Shortest path from source to vertex " << end << ":" << std::endl;
-    if (distance[end] == INT_MAX) {
+    if (distance[end] == INT_MAX || distance[end] == INT_MIN) {
         std::cout << "No path exists." << std::endl;
     } else {
         std::cout << "Distance: " << distance[end] << std::endl;
         std::cout << "Path: ";
         double_linked_list_int* path = new double_linked_list_int(0);
         int current = end;
-        while (current != -1) {
+        bool visited[numVertices] = {};
+        while (current != -1 && !visited[current]) {
+            visited[current] = true;
             path->add_back(current);
             current = parent[current];
         }
@@ -654,4 +708,8 @@ size_t edge_list::memory_bytes() const {
         bytes += sizeof(kruskal_edge);
     }
     return bytes;
+}
+
+size_t edge_list::total_memory_bytes(BenchmarkAlgorithm algo) const {
+    return memory_bytes() + algorithm_auxiliary_bytes(algo, numVertices, numEdges);
 }

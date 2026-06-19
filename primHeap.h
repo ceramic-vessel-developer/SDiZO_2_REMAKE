@@ -1,12 +1,10 @@
-//
-// Created by kacpe on 08.06.2023.
-//
-
 #ifndef SDIZO_2_REMAKE_PRIMHEAP_H
 #define SDIZO_2_REMAKE_PRIMHEAP_H
 
 
 #include "primVertex.h"
+
+struct OperationMetrics;
 
 class primHeap {
     int heapSize;
@@ -22,11 +20,11 @@ public:
 
     bool is_not_empty();
 
-    void create_heap();
+    void create_heap(OperationMetrics* metrics = nullptr);
 
-    void heapify(int);
+    void heapify(int, OperationMetrics* metrics = nullptr);
 
-    primVertex *pop();
+    primVertex *pop(OperationMetrics* metrics = nullptr);
 };
 
 

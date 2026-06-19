@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 06.06.2023.
-//
-
 #include "Sort.h"
 
 int Sort::partition(kruskal_edge **arr, int low, int high, OperationMetrics* metrics) {

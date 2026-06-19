@@ -33,7 +33,7 @@ public:
     void kruskal(kruskal_edge*** mst_p = nullptr, bool print = false, OperationMetrics* metrics = nullptr);
     void dijkstra(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
                     OperationMetrics* metrics = nullptr);
-    void bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
+    bool bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
                       OperationMetrics* metrics = nullptr);
 
     void printPrim();
@@ -50,6 +50,7 @@ public:
     int getNumVertices() const;
     int getNumEdges() const;
     size_t memory_bytes() const;
+    size_t total_memory_bytes(BenchmarkAlgorithm algo) const;
 };
 
 #endif

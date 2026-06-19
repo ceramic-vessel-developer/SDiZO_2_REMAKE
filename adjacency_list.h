@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 31.05.2023.
-//
-
 #ifndef SDIZO_2_ADJACENCY_LIST_H
 #define SDIZO_2_ADJACENCY_LIST_H
 
@@ -42,7 +38,7 @@ public:
     void kruskal(kruskal_edge*** mst_p = nullptr, bool print = false, OperationMetrics* metrics = nullptr);
     void dijkstra(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
                   OperationMetrics* metrics = nullptr);
-    void bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
+    bool bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
                       OperationMetrics* metrics = nullptr);
 
     void print_dijkstra(int source, int end);
@@ -58,6 +54,7 @@ public:
     int getNumVertices() const;
     int getNumEdges() const;
     size_t memory_bytes() const;
+    size_t total_memory_bytes(BenchmarkAlgorithm algo) const;
 
 };
 

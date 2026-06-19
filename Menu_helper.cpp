@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 04.06.2023.
-//
-
 #include <iostream>
 #include <climits>
 #include "Menu_helper.h"

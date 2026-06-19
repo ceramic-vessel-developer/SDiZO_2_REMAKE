@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 29.05.2023.
-//
-
 #ifndef SDIZO_2_INCIDENCE_MATRIX_H
 #define SDIZO_2_INCIDENCE_MATRIX_H
 
@@ -39,7 +35,7 @@ public:
     void kruskal(kruskal_edge*** mst_p = nullptr, bool print = false, OperationMetrics* metrics = nullptr);
     void dijkstra(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
                   OperationMetrics* metrics = nullptr);
-    void bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
+    bool bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
                       OperationMetrics* metrics = nullptr);
 
     void printDijkstra(int source, int end);
@@ -59,6 +55,7 @@ public:
     void setNumEdges(int numEdges);
 
     size_t memory_bytes() const;
+    size_t total_memory_bytes(BenchmarkAlgorithm algo) const;
 
 };
 
