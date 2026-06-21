@@ -46,6 +46,8 @@ public:
     int findSet(Subset **subsets, int i, OperationMetrics* metrics = nullptr);
     void unionSets(Subset **subsets, int x, int y, OperationMetrics* metrics = nullptr);
 
+    bool has_negative_weights() const;
+
     int getNumVertices() const;
 
     int getNumEdges() const;

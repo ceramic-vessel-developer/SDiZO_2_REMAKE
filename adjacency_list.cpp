@@ -50,6 +50,11 @@ adjacency_list::adjacency_list(int vertices, int density, bool directed) {
 }
 
 adjacency_list::adjacency_list(std::string file, bool directed) {
+    numVertices = 0;
+    numEdges = 0;
+    adjacency_lists = nullptr;
+    this->directed = directed;
+
     std::string path = "../input_files/"+file;
     std::fstream f;
     int start, end, weight;
@@ -92,10 +97,12 @@ adjacency_list::adjacency_list(std::string file, bool directed) {
 }
 
 adjacency_list::~adjacency_list() {
-    for (int i = 0; i < numVertices; ++i) {
-        delete adjacency_lists[i];
+    if (adjacency_lists != nullptr) {
+        for (int i = 0; i < numVertices; ++i) {
+            delete adjacency_lists[i];
+        }
+        delete [] adjacency_lists;
     }
-    delete [] adjacency_lists;
 }
 
 void adjacency_list::add_directed_edge(int start, int end, int weight) {
@@ -281,6 +288,9 @@ void adjacency_list::dijkstra(int source, int end, int** parent_p, int** distanc
     if (numVertices == 0){
         return;
     }else if (numVertices == 1){
+        return;
+    }
+    if (has_negative_weights()) {
         return;
     }
     int *parent;
@@ -523,6 +533,10 @@ void adjacency_list::print_dijkstra(int source, int end) {
     }else if (numVertices == 1){
         std::cout << "Distance: " << end << " 0" << std::endl;
         std::cout << "Path: " << std::endl;
+        return;
+    }
+    if (has_negative_weights()) {
+        std::cout << "Algorytm Dijkstry nie obsluguje ujemnych wag. Uzyj Bellmana-Forda." << std::endl;
         return;
     }
 
@@ -781,6 +795,22 @@ int adjacency_list::getNumVertices() const {
 
 int adjacency_list::getNumEdges() const {
     return numEdges;
+}
+
+bool adjacency_list::has_negative_weights() const {
+    if (adjacency_lists == nullptr) {
+        return false;
+    }
+    for (int u = 0; u < numVertices; ++u) {
+        auto elem = adjacency_lists[u]->get_head();
+        while (elem) {
+            if (elem->value.weight < 0) {
+                return true;
+            }
+            elem = elem->next;
+        }
+    }
+    return false;
 }
 
 size_t adjacency_list::memory_bytes() const {

@@ -154,6 +154,12 @@ void incidence_matrix::displayMatrix() {
 }
 
 incidence_matrix::incidence_matrix(std::string file, bool directed) {
+    numVertices = 0;
+    numEdges = 0;
+    matrix = nullptr;
+    weights = nullptr;
+    this->directed = directed;
+
     std::string path = "../input_files/"+file;
     std::fstream f;
     int start, end, weight;
@@ -630,6 +636,9 @@ void incidence_matrix::dijkstra(int source, int end, int** parent_p, int** dista
     }else if (numVertices == 1){
         return;
     }
+    if (has_negative_weights()) {
+        return;
+    }
     int *parent;
     int* dist;
     if (print){
@@ -707,6 +716,10 @@ void incidence_matrix::printDijkstra(int source, int end) {
     }else if (numVertices == 1){
         std::cout << "Distance: " << end << " 0" << std::endl;
         std::cout << "Path: " << std::endl;
+        return;
+    }
+    if (has_negative_weights()) {
+        std::cout << "Algorytm Dijkstry nie obsluguje ujemnych wag. Uzyj Bellmana-Forda." << std::endl;
         return;
     }
     int *parent = new int[numVertices];
@@ -838,6 +851,18 @@ void incidence_matrix::print_bellman_ford(int source, int end) {
 
 void incidence_matrix::setNumEdges(int numEdges) {
     incidence_matrix::numEdges = numEdges;
+}
+
+bool incidence_matrix::has_negative_weights() const {
+    if (weights == nullptr) {
+        return false;
+    }
+    for (int i = 0; i < numEdges; ++i) {
+        if (weights[i] < 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 size_t incidence_matrix::memory_bytes() const {

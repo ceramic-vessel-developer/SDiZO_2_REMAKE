@@ -3,15 +3,15 @@
 
 #include <string>
 #include <cstddef>
+#include "edge_linked_list.h"
 #include "kruskal_edge.h"
 #include "metrics.h"
 
 class edge_list {
 private:
-    kruskal_edge** edges = nullptr;
+    edge_linked_list* edges = nullptr;
     int numVertices;
     int numEdges;
-    int edgeCount = 0;
     bool directed;
 
 public:
@@ -46,6 +46,8 @@ public:
 
     void generate_graph(int vertices);
     void setNumEdges(int numEdges);
+
+    bool has_negative_weights() const;
 
     int getNumVertices() const;
     int getNumEdges() const;

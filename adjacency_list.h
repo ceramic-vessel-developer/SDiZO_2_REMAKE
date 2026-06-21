@@ -51,6 +51,8 @@ public:
 
     void generate_graph(int vertices);
 
+    bool has_negative_weights() const;
+
     int getNumVertices() const;
     int getNumEdges() const;
     size_t memory_bytes() const;

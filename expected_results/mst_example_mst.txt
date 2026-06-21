@@ -1,0 +1,25 @@
+graph: mst_example.txt
+directed: false
+algorithms: Prim, Kruskal
+note: MACIERZ, LISTA and LISTA KRAWEDZI should produce the same MST edges (order may differ).
+
+[Kruskal - expected edges]
+Minimum Spanning Tree:
+Edge	Weight
+0 - 2	2
+1 - 2	1
+2 - 3	3
+3 - 4	1
+4 - 5	6
+
+[Prim - expected edges]
+Minimum Spanning Tree:
+Edge	Weight
+0 - 2	2
+1 - 2	1
+2 - 3	3
+3 - 4	1
+4 - 5	6
+
+total_weight_kruskal: 13
+total_weight_prim: 13

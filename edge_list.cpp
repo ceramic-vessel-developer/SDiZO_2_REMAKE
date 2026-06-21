@@ -9,6 +9,194 @@
 #include "Sort.h"
 #include "double_linked_list_int.h"
 
+namespace {
+
+bool relax_bellman_edge(
+    int u, int v, int w,
+    int* distance, int* parent,
+    bool directed,
+    OperationMetrics* metrics) {
+    if (metrics) metrics->comparisons++;
+    if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
+        if (metrics) metrics->relaxations++;
+        distance[v] = distance[u] + w;
+        parent[v] = u;
+        return true;
+    }
+
+    if (!directed) {
+        if (metrics) metrics->comparisons++;
+        if (distance[v] != INT_MAX && distance[v] + w < distance[u]) {
+            if (metrics) metrics->relaxations++;
+            distance[u] = distance[v] + w;
+            parent[u] = v;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void mark_negative_cycle_reachable(
+    int edge_count,
+    kruskal_edge** edge_array,
+    int* distance,
+    int* parent,
+    bool directed,
+    int num_vertices,
+    OperationMetrics* metrics) {
+    bool negative_cycle = false;
+
+    for (int j = 0; j < edge_count; ++j) {
+        if (metrics) metrics->edge_accesses++;
+        int u = edge_array[j]->u;
+        int v = edge_array[j]->v;
+        int w = edge_array[j]->weight;
+        if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
+            distance[v] = INT_MIN;
+            negative_cycle = true;
+        }
+        if (!directed && distance[v] != INT_MAX && distance[v] + w < distance[u]) {
+            distance[u] = INT_MIN;
+            negative_cycle = true;
+        }
+    }
+
+    if (!negative_cycle) {
+        return;
+    }
+
+    for (int i = 0; i < num_vertices - 1; ++i) {
+        for (int j = 0; j < edge_count; ++j) {
+            if (metrics) metrics->edge_accesses++;
+            int u = edge_array[j]->u;
+            int v = edge_array[j]->v;
+            if (distance[u] == INT_MIN) {
+                distance[v] = INT_MIN;
+            }
+            if (!directed && distance[v] == INT_MIN) {
+                distance[u] = INT_MIN;
+            }
+        }
+    }
+
+    for (int i = 0; i < num_vertices; ++i) {
+        parent[i] = -1;
+    }
+}
+
+void relax_incident_edges_prim(
+    int u,
+    bool directed,
+    edge_linked_list* edges,
+    bool* mst_set,
+    int* key,
+    int* parent,
+    primHeap* pq,
+    OperationMetrics* metrics) {
+    if (edges == nullptr) {
+        return;
+    }
+    auto elem = edges->get_head();
+    while (elem) {
+        if (metrics) metrics->edge_accesses++;
+        int start = elem->value.start;
+        int end = elem->value.end;
+        int weight = elem->value.weight;
+
+        if (directed) {
+            if (start == u) {
+                if (metrics) metrics->comparisons++;
+                if (!mst_set[end] && weight < key[end]) {
+                    if (metrics) metrics->relaxations++;
+                    key[end] = weight;
+                    parent[end] = u;
+                    pq->primVertices[pq->position[end]]->key = weight;
+                }
+            }
+        } else {
+            int v = start == u ? end : (end == u ? start : -1);
+            if (v != -1) {
+                if (metrics) metrics->comparisons++;
+                if (!mst_set[v] && weight < key[v]) {
+                    if (metrics) metrics->relaxations++;
+                    key[v] = weight;
+                    parent[v] = u;
+                    pq->primVertices[pq->position[v]]->key = weight;
+                }
+            }
+        }
+        elem = elem->next;
+    }
+}
+
+void relax_incident_edges_dijkstra(
+    int u,
+    bool directed,
+    edge_linked_list* edges,
+    int* distance,
+    int* parent,
+    DijkstraHeap* pq,
+    OperationMetrics* metrics) {
+    if (edges == nullptr) {
+        return;
+    }
+    auto elem = edges->get_head();
+    while (elem) {
+        if (metrics) metrics->edge_accesses++;
+        int start = elem->value.start;
+        int end = elem->value.end;
+        int weight = elem->value.weight;
+
+        if (directed) {
+            if (start == u) {
+                if (metrics) metrics->comparisons++;
+                if (distance[u] + weight < distance[end]) {
+                    if (metrics) metrics->relaxations++;
+                    distance[end] = distance[u] + weight;
+                    pq->dijkstraVertices[pq->position[end]]->distance = distance[end];
+                    pq->dijkstraVertices[pq->position[end]]->parent = u;
+                    parent[end] = u;
+                }
+            }
+        } else {
+            int v = start == u ? end : (end == u ? start : -1);
+            if (v != -1) {
+                if (metrics) metrics->comparisons++;
+                if (distance[u] + weight < distance[v]) {
+                    if (metrics) metrics->relaxations++;
+                    distance[v] = distance[u] + weight;
+                    pq->dijkstraVertices[pq->position[v]]->distance = distance[v];
+                    pq->dijkstraVertices[pq->position[v]]->parent = u;
+                    parent[v] = u;
+                }
+            }
+        }
+        elem = elem->next;
+    }
+}
+
+kruskal_edge** copy_to_kruskal_edges(edge_linked_list* edges, int& edge_count, OperationMetrics* metrics) {
+    edge_count = 0;
+    if (edges == nullptr) {
+        return nullptr;
+    }
+
+    kruskal_edge** edge_array = new kruskal_edge *[edges->length > 0 ? edges->length : 1];
+    auto elem = edges->get_head();
+    while (elem) {
+        if (metrics) metrics->edge_accesses++;
+        edge_array[edge_count++] = new kruskal_edge(
+            elem->value.start,
+            elem->value.end,
+            elem->value.weight);
+        elem = elem->next;
+    }
+    return edge_array;
+}
+
+} 
+
 edge_list::edge_list(int vertices, int density, bool directed) {
     if (vertices < 0) vertices = 0;
     if (density < 0) density = 0;
@@ -27,17 +215,13 @@ edge_list::edge_list(int vertices, int density, bool directed) {
             numEdges = vertices - 1;
         }
     }
-    if (numEdges <= 0 || numVertices <= 0) {
+    if (numVertices <= 0) {
+        numVertices = 0;
         numEdges = 0;
-        numVertices = vertices > 0 ? vertices : 0;
         edges = nullptr;
     } else {
-        edges = new kruskal_edge *[numEdges];
-        for (int i = 0; i < numEdges; ++i) {
-            edges[i] = nullptr;
-        }
+        edges = new edge_linked_list();
     }
-    edgeCount = 0;
 }
 
 edge_list::edge_list(std::string file, bool directed) {
@@ -50,15 +234,12 @@ edge_list::edge_list(std::string file, bool directed) {
         f >> numVertices;
         f >> numEdges;
         this->directed = directed;
-        edgeCount = 0;
-        if (numEdges <= 0 || numVertices <= 0) {
+        if (numVertices <= 0) {
+            numVertices = 0;
             numEdges = 0;
             edges = nullptr;
         } else {
-            edges = new kruskal_edge *[numEdges];
-            for (int i = 0; i < numEdges; ++i) {
-                edges[i] = nullptr;
-            }
+            edges = new edge_linked_list();
             if (directed) {
                 while (f >> start) {
                     f >> end;
@@ -82,58 +263,44 @@ edge_list::edge_list(std::string file, bool directed) {
 }
 
 edge_list::~edge_list() {
-    if (edges != nullptr) {
-        for (int i = 0; i < edgeCount; ++i) {
-            delete edges[i];
-        }
-        delete[] edges;
-    }
+    delete edges;
 }
 
 void edge_list::add_directed_edge(int start, int end, int weight) {
+    if (edges == nullptr) {
+        return;
+    }
     if (start < 0 || start >= numVertices || end < 0 || end >= numVertices) {
         std::cout << "Invalid start or end vertex!" << std::endl;
         return;
     }
-    if (edgeCount >= numEdges) {
-        std::cout << "No available edge slot!" << std::endl;
-        return;
-    }
-    edges[edgeCount++] = new kruskal_edge(start, end, weight);
+    edges->add_back(start, end, weight);
 }
 
 void edge_list::add_undirected_edge(int start, int end, int weight) {
+    if (edges == nullptr) {
+        return;
+    }
     if (start < 0 || start >= numVertices || end < 0 || end >= numVertices) {
         std::cout << "Invalid start or end vertex!" << std::endl;
         return;
     }
-    if (edgeCount >= numEdges) {
-        std::cout << "No available edge slot!" << std::endl;
-        return;
-    }
-    edges[edgeCount++] = new kruskal_edge(start, end, weight);
+    edges->add_back(start, end, weight);
 }
 
 int edge_list::are_connected(int start, int end) {
-    for (int i = 0; i < edgeCount; ++i) {
-        if (directed) {
-            if (edges[i]->u == start && edges[i]->v == end) {
-                return edges[i]->weight;
-            }
-        } else {
-            if ((edges[i]->u == start && edges[i]->v == end) ||
-                (edges[i]->u == end && edges[i]->v == start)) {
-                return edges[i]->weight;
-            }
-        }
+    if (edges == nullptr) {
+        return -1;
     }
-    return -1;
+    graph_edge* found = edges->find(start, end, directed);
+    return found ? found->weight : -1;
 }
 
 void edge_list::display_edges() {
-    for (int i = 0; i < edgeCount; ++i) {
-        std::cout << edges[i]->u << " - " << edges[i]->v << " : " << edges[i]->weight << std::endl;
+    if (edges == nullptr) {
+        return;
     }
+    edges->show();
 }
 
 void edge_list::prim(int** parent_p, bool print, OperationMetrics* metrics) {
@@ -169,38 +336,11 @@ void edge_list::prim(int** parent_p, bool print, OperationMetrics* metrics) {
         auto elem = pq->pop(metrics);
         int u = elem->vertex;
 
-        if (mstSet[u]) continue;
-        mstSet[u] = true;
-
-        for (int e = 0; e < edgeCount; ++e) {
-            if (metrics) metrics->edge_accesses++;
-            int v = -1;
-            int weight = edges[e]->weight;
-
-            if (directed) {
-                if (edges[e]->u == u) {
-                    v = edges[e]->v;
-                } else if (edges[e]->v == u) {
-                    v = edges[e]->u;
-                }
-            } else {
-                if (edges[e]->u == u) {
-                    v = edges[e]->v;
-                } else if (edges[e]->v == u) {
-                    v = edges[e]->u;
-                }
-            }
-
-            if (v != -1) {
-                if (metrics) metrics->comparisons++;
-                if (!mstSet[v] && weight < key[v]) {
-                    if (metrics) metrics->relaxations++;
-                    key[v] = weight;
-                    parent[v] = u;
-                    pq->primVertices[pq->position[v]]->key = weight;
-                }
-            }
+        if (mstSet[u]) {
+            continue;
         }
+        mstSet[u] = true;
+        relax_incident_edges_prim(u, directed, edges, mstSet, key, parent, pq, metrics);
     }
 
     delete[] key;
@@ -216,12 +356,9 @@ void edge_list::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* met
         return;
     }
 
-    kruskal_edge** sortedEdges = new kruskal_edge *[edgeCount];
-    for (int i = 0; i < edgeCount; ++i) {
-        sortedEdges[i] = edges[i];
-    }
-
-    Sort::quickSortEdges(sortedEdges, 0, edgeCount - 1, metrics);
+    int edge = 0;
+    kruskal_edge** edge_array = copy_to_kruskal_edges(edges, edge, metrics);
+    Sort::quickSortEdges(edge_array, 0, edge - 1, metrics);
 
     Subset** subsets = new Subset *[numVertices];
     for (int v = 0; v < numVertices; v++) {
@@ -238,10 +375,10 @@ void edge_list::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* met
     }
 
     int edgeIndex = 0;
-    for (int i = 0; i < edgeCount; i++) {
+    for (int i = 0; i < edge; i++) {
         if (metrics) metrics->edge_accesses++;
-        int u = sortedEdges[i]->u;
-        int v = sortedEdges[i]->v;
+        int u = edge_array[i]->u;
+        int v = edge_array[i]->v;
 
         int uParent = findSet(subsets, u, metrics);
         int vParent = findSet(subsets, v, metrics);
@@ -249,9 +386,9 @@ void edge_list::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* met
         if (metrics) metrics->comparisons++;
         if (uParent != vParent) {
             if (print) {
-                mst[edgeIndex] = new kruskal_edge(sortedEdges[i]->u, sortedEdges[i]->v, sortedEdges[i]->weight);
+                mst[edgeIndex] = new kruskal_edge(edge_array[i]->u, edge_array[i]->v, edge_array[i]->weight);
             } else {
-                mst[edgeIndex] = sortedEdges[i];
+                mst[edgeIndex] = edge_array[i];
             }
             unionSets(subsets, uParent, vParent, metrics);
             edgeIndex++;
@@ -266,7 +403,10 @@ void edge_list::kruskal(kruskal_edge*** mst_p, bool print, OperationMetrics* met
         delete subsets[v];
     }
     delete[] subsets;
-    delete[] sortedEdges;
+    for (int i = 0; i < edge; ++i) {
+        delete edge_array[i];
+    }
+    delete[] edge_array;
     if (!print) {
         delete[] mst;
     }
@@ -277,6 +417,9 @@ void edge_list::dijkstra(int source, int end, int** parent_p, int** distance_p, 
         return;
     }
     if (numVertices == 0 || numVertices == 1) {
+        return;
+    }
+    if (has_negative_weights()) {
         return;
     }
 
@@ -315,35 +458,7 @@ void edge_list::dijkstra(int source, int end, int** parent_p, int** distance_p, 
             continue;
         }
         visited[u] = true;
-
-        for (int e = 0; e < edgeCount; ++e) {
-            if (metrics) metrics->edge_accesses++;
-            int v = -1;
-            int weight = edges[e]->weight;
-
-            if (directed) {
-                if (edges[e]->u == u) {
-                    v = edges[e]->v;
-                }
-            } else {
-                if (edges[e]->u == u) {
-                    v = edges[e]->v;
-                } else if (edges[e]->v == u) {
-                    v = edges[e]->u;
-                }
-            }
-
-            if (v != -1) {
-                if (metrics) metrics->comparisons++;
-                if (distance[u] + weight < distance[v]) {
-                    if (metrics) metrics->relaxations++;
-                    distance[v] = distance[u] + weight;
-                    pq->dijkstraVertices[pq->position[v]]->distance = distance[v];
-                    pq->dijkstraVertices[pq->position[v]]->parent = u;
-                    parent[v] = u;
-                }
-            }
-        }
+        relax_incident_edges_dijkstra(u, directed, edges, distance, parent, pq, metrics);
     }
 
     if (!print) {
@@ -380,36 +495,29 @@ bool edge_list::bellman_ford(int source, int end, int** parent_p, int** distance
 
     distance[source] = 0;
 
-    auto relax_edge = [&](int u, int v, int w) {
-        if (metrics) metrics->comparisons++;
-        if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
-            if (metrics) metrics->relaxations++;
-            distance[v] = distance[u] + w;
-            parent[v] = u;
-        }
-        if (!directed) {
-            if (metrics) metrics->comparisons++;
-            if (distance[v] != INT_MAX && distance[v] + w < distance[u]) {
-                if (metrics) metrics->relaxations++;
-                distance[u] = distance[v] + w;
-                parent[u] = v;
-            }
-        }
-    };
+    int edge = 0;
+    kruskal_edge** edge_array = copy_to_kruskal_edges(edges, edge, metrics);
 
     for (int i = 0; i < numVertices - 1; ++i) {
-        for (int j = 0; j < edgeCount; ++j) {
+        for (int j = 0; j < edge; ++j) {
             if (metrics) metrics->edge_accesses++;
-            relax_edge(edges[j]->u, edges[j]->v, edges[j]->weight);
+            relax_bellman_edge(
+                edge_array[j]->u,
+                edge_array[j]->v,
+                edge_array[j]->weight,
+                distance,
+                parent,
+                directed,
+                metrics);
         }
     }
 
     bool negative_cycle = false;
-    for (int j = 0; j < edgeCount; ++j) {
+    for (int j = 0; j < edge; ++j) {
         if (metrics) metrics->edge_accesses++;
-        int u = edges[j]->u;
-        int v = edges[j]->v;
-        int w = edges[j]->weight;
+        int u = edge_array[j]->u;
+        int v = edge_array[j]->v;
+        int w = edge_array[j]->weight;
         if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
             negative_cycle = true;
             break;
@@ -421,35 +529,13 @@ bool edge_list::bellman_ford(int source, int end, int** parent_p, int** distance
     }
 
     if (negative_cycle) {
-        for (int j = 0; j < edgeCount; ++j) {
-            if (metrics) metrics->edge_accesses++;
-            int u = edges[j]->u;
-            int v = edges[j]->v;
-            int w = edges[j]->weight;
-            if (distance[u] != INT_MAX && distance[u] + w < distance[v]) {
-                distance[v] = INT_MIN;
-            }
-            if (!directed && distance[v] != INT_MAX && distance[v] + w < distance[u]) {
-                distance[u] = INT_MIN;
-            }
-        }
-        for (int i = 0; i < numVertices - 1; ++i) {
-            for (int j = 0; j < edgeCount; ++j) {
-                if (metrics) metrics->edge_accesses++;
-                int u = edges[j]->u;
-                int v = edges[j]->v;
-                if (distance[u] == INT_MIN) {
-                    distance[v] = INT_MIN;
-                }
-                if (!directed && distance[v] == INT_MIN) {
-                    distance[u] = INT_MIN;
-                }
-            }
-        }
-        for (int i = 0; i < numVertices; ++i) {
-            parent[i] = -1;
-        }
+        mark_negative_cycle_reachable(edge, edge_array, distance, parent, directed, numVertices, metrics);
     }
+
+    for (int j = 0; j < edge; ++j) {
+        delete edge_array[j];
+    }
+    delete[] edge_array;
 
     if (!print) {
         delete[] distance;
@@ -501,7 +587,7 @@ void edge_list::printPrim() {
     for (int i = 1; i < numVertices; i++) {
         int u = parent[i];
         int weight = are_connected(u, i);
-        if (weight < 0 && are_connected(i, u) >= 0) {
+        if (weight < 0) {
             weight = are_connected(i, u);
         }
         std::cout << u << " - " << i << "\t" << weight << std::endl;
@@ -543,6 +629,10 @@ void edge_list::print_dijkstra(int source, int end) {
     } else if (numVertices == 1) {
         std::cout << "Distance: " << end << " 0" << std::endl;
         std::cout << "Path: " << std::endl;
+        return;
+    }
+    if (has_negative_weights()) {
+        std::cout << "Algorytm Dijkstry nie obsluguje ujemnych wag. Uzyj Bellmana-Forda." << std::endl;
         return;
     }
 
@@ -702,11 +792,26 @@ int edge_list::getNumEdges() const {
     return numEdges;
 }
 
-size_t edge_list::memory_bytes() const {
-    size_t bytes = numEdges * sizeof(kruskal_edge *);
-    for (int i = 0; i < edgeCount; ++i) {
-        bytes += sizeof(kruskal_edge);
+bool edge_list::has_negative_weights() const {
+    if (edges == nullptr) {
+        return false;
     }
+    auto elem = edges->get_head();
+    while (elem) {
+        if (elem->value.weight < 0) {
+            return true;
+        }
+        elem = elem->next;
+    }
+    return false;
+}
+
+size_t edge_list::memory_bytes() const {
+    if (edges == nullptr) {
+        return 0;
+    }
+    size_t bytes = sizeof(edge_linked_list);
+    bytes += edges->length * sizeof(edge_linked_list::ell_elem);
     return bytes;
 }
 
