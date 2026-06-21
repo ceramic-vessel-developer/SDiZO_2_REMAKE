@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 04.06.2023.
-//
-
 #ifndef TEST_DIJKSTRAVERTEX_H
 #define TEST_DIJKSTRAVERTEX_H
 

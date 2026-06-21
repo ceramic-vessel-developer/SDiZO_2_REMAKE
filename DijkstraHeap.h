@@ -1,12 +1,10 @@
-//
-// Created by kacpe on 08.06.2023.
-//
-
 #ifndef SDIZO_2_REMAKE_DIJKSTRAHEAP_H
 #define SDIZO_2_REMAKE_DIJKSTRAHEAP_H
 
 
 #include "dijkstraVertex.h"
+
+struct OperationMetrics;
 
 class DijkstraHeap {
     int heapSize;
@@ -23,11 +21,11 @@ public:
 
     bool is_not_empty();
 
-    void create_heap();
+    void create_heap(OperationMetrics* metrics = nullptr);
 
-    void heapify_down(int);
+    void heapify_down(int, OperationMetrics* metrics = nullptr);
 
-    dijkstraVertex *pop_min();
+    dijkstraVertex *pop_min(OperationMetrics* metrics = nullptr);
 };
 
 

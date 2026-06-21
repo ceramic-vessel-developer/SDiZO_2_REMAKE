@@ -1,0 +1,10 @@
+graph: disconnected.txt
+directed: true
+algorithm: dijkstra
+source: 0
+target: 3
+note: MACIERZ, LISTA and LISTA KRAWEDZI should produce the same result.
+
+[Expected output]
+Shortest path from source to vertex 3:
+No path exists.

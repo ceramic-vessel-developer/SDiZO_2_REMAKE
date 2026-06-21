@@ -1,0 +1,446 @@
+Friedman + Nemenyi per task group (alpha = 0.05)
+MST task: Prim + Kruskal (6 models).
+SSSP task: Dijkstra + Bellman–Ford (6 models).
+Models: algorithm–representation pairs (e.g. prim_list, kruskal_edge).
+Blocks: 20 configurations (5 sizes × 4 densities).
+Lower average rank = better.
+CD diagrams: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams
+
+========================================================================
+MST (PRIM + KRUSKAL)
+========================================================================
+
+--- time ---
+  Friedman: chi2 = 54.0857, p = 2.0125e-10 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\time.png
+  prim_list: mean = 149.8, avg rank = 1.600 (Prim — lista sąsiedztwa)
+  kruskal_edge: mean = 125.4, avg rank = 2.050 (Kruskal — lista krawędzi)
+  kruskal_list: mean = 219.5, avg rank = 3.600 (Kruskal — lista sąsiedztwa)
+  prim_edge: mean = 1334, avg rank = 4.300 (Prim — lista krawędzi)
+  kruskal_matrix: mean = 300.5, avg rank = 4.500 (Kruskal — macierz incydencji)
+  prim_matrix: mean = 1300, avg rank = 4.950 (Prim — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 2.23e-07
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 7.356e-05
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 0.009435
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 1.405e-05
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.974
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 0.8821
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 0.2014
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 0.974
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 1.405e-05
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 0.8451
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 0.9994
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 0.001982
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.6505
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.09242
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 0.0004943
+
+--- mem_structure ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\mem_structure.png
+  prim_edge: mean = 2.701e+04, avg rank = 1.500 (Prim — lista krawędzi)
+  kruskal_edge: mean = 2.701e+04, avg rank = 1.500 (Kruskal — lista krawędzi)
+  prim_list: mean = 6.675e+04, avg rank = 3.500 (Prim — lista sąsiedztwa)
+  kruskal_list: mean = 6.675e+04, avg rank = 3.500 (Kruskal — lista sąsiedztwa)
+  prim_matrix: mean = 4.481e+05, avg rank = 5.500 (Prim — macierz incydencji)
+  kruskal_matrix: mean = 4.481e+05, avg rank = 5.500 (Kruskal — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 0.009435
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 0.009435
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 1
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.009435
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.009435
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 2.052e-10
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 0.009435
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 1
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 2.052e-10
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 0.009435
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 2.052e-10
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 1
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.009435
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.009435
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 2.052e-10
+
+--- mem_total ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\mem_total.png
+  prim_edge: mean = 2.875e+04, avg rank = 1.000 (Prim — lista krawędzi)
+  kruskal_edge: mean = 5.498e+04, avg rank = 2.000 (Kruskal — lista krawędzi)
+  prim_list: mean = 6.849e+04, avg rank = 3.000 (Prim — lista sąsiedztwa)
+  kruskal_list: mean = 9.471e+04, avg rank = 4.000 (Kruskal — lista sąsiedztwa)
+  prim_matrix: mean = 4.498e+05, avg rank = 5.000 (Prim — macierz incydencji)
+  kruskal_matrix: mean = 4.76e+05, avg rank = 6.000 (Kruskal — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 0.009435
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 0.009435
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 0.5382
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 5.88e-06
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.5382
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 2.052e-10
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 0.5382
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 0.5382
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 4.441e-16
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 0.5382
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.009435
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.009435
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 2.052e-10
+
+--- comparisons ---
+  Friedman: chi2 = 90.4518, p = 5.4002e-18 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\comparisons.png
+  prim_list: mean = 5447, avg rank = 1.500 (Prim — lista sąsiedztwa)
+  prim_edge: mean = 5447, avg rank = 1.500 (Prim — lista krawędzi)
+  kruskal_matrix: mean = 1.769e+04, avg rank = 3.950 (Kruskal — macierz incydencji)
+  kruskal_edge: mean = 1.769e+04, avg rank = 3.950 (Kruskal — lista krawędzi)
+  kruskal_list: mean = 1.769e+04, avg rank = 4.100 (Kruskal — lista sąsiedztwa)
+  prim_matrix: mean = 1.175e+05, avg rank = 6.000 (Prim — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 4.229e-13
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 1
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 0.0001612
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.0004943
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.0004943
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 4.229e-13
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 0.01664
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 0.007018
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 0.007018
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 0.0001612
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 0.0004943
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 0.0004943
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.9999
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.9999
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 1
+
+--- edge_accesses ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\edge_accesses.png
+  kruskal_edge: mean = 136.4, avg rank = 1.000 (Kruskal — lista krawędzi)
+  kruskal_matrix: mean = 1487, avg rank = 2.000 (Kruskal — macierz incydencji)
+  prim_list: mean = 2701, avg rank = 3.000 (Prim — lista sąsiedztwa)
+  kruskal_list: mean = 2838, avg rank = 4.000 (Kruskal — lista sąsiedztwa)
+  prim_matrix: mean = 1.107e+05, avg rank = 5.500 (Prim — macierz incydencji)
+  prim_edge: mean = 1.107e+05, avg rank = 5.500 (Prim — lista krawędzi)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 0.0003428
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 0.0003428
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 0.5382
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.5382
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.009435
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 1
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 0.1139
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 4.936e-08
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 4.229e-13
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 0.1139
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 4.936e-08
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 4.229e-13
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.009435
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 5.88e-06
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 0.5382
+
+--- relaxations ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\relaxations.png
+  kruskal_list: mean = 0, avg rank = 2.000 (Kruskal — lista sąsiedztwa)
+  kruskal_matrix: mean = 0, avg rank = 2.000 (Kruskal — macierz incydencji)
+  kruskal_edge: mean = 0, avg rank = 2.000 (Kruskal — lista krawędzi)
+  prim_list: mean = 225.7, avg rank = 5.000 (Prim — lista sąsiedztwa)
+  prim_matrix: mean = 225.7, avg rank = 5.000 (Prim — macierz incydencji)
+  prim_edge: mean = 225.7, avg rank = 5.000 (Prim — lista krawędzi)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 1
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 1
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 5.88e-06
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 5.88e-06
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 5.88e-06
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 1
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 5.88e-06
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 5.88e-06
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 5.88e-06
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 1
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 1
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 1
+
+--- heap_ops ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\heap_ops.png
+  kruskal_list: mean = 0, avg rank = 2.000 (Kruskal — lista sąsiedztwa)
+  kruskal_matrix: mean = 0, avg rank = 2.000 (Kruskal — macierz incydencji)
+  kruskal_edge: mean = 0, avg rank = 2.000 (Kruskal — lista krawędzi)
+  prim_list: mean = 595, avg rank = 5.000 (Prim — lista sąsiedztwa)
+  prim_matrix: mean = 595, avg rank = 5.000 (Prim — macierz incydencji)
+  prim_edge: mean = 595, avg rank = 5.000 (Prim — lista krawędzi)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 1
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 1
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 5.88e-06
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 5.88e-06
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 5.88e-06
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 1
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 5.88e-06
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 5.88e-06
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 5.88e-06
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 5.88e-06
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 1
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 1
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 1
+
+--- total_ops ---
+  Friedman: chi2 = 96.3143, p = 3.1581e-19 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\mst\total_ops.png
+  prim_list: mean = 8969, avg rank = 1.200 (Prim — lista sąsiedztwa)
+  kruskal_edge: mean = 1.783e+04, avg rank = 1.900 (Kruskal — lista krawędzi)
+  kruskal_matrix: mean = 1.918e+04, avg rank = 2.950 (Kruskal — macierz incydencji)
+  kruskal_list: mean = 2.053e+04, avg rank = 3.950 (Kruskal — lista sąsiedztwa)
+  prim_edge: mean = 1.169e+05, avg rank = 5.000 (Prim — lista krawędzi)
+  prim_matrix: mean = 2.29e+05, avg rank = 6.000 (Prim — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Prim — lista sąsiedztwa vs Prim — macierz incydencji: p = 7.438e-15
+      Prim — lista sąsiedztwa vs Prim — lista krawędzi: p = 2.001e-09
+      Prim — lista sąsiedztwa vs Kruskal — lista sąsiedztwa: p = 4.916e-05
+      Prim — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.03657
+      Prim — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.8451
+      Prim — macierz incydencji vs Prim — lista krawędzi: p = 0.5382
+      Prim — macierz incydencji vs Kruskal — lista sąsiedztwa: p = 0.007018
+      Prim — macierz incydencji vs Kruskal — macierz incydencji: p = 3.764e-06
+      Prim — macierz incydencji vs Kruskal — lista krawędzi: p = 6.3e-11
+      Prim — lista krawędzi vs Kruskal — lista sąsiedztwa: p = 0.4821
+      Prim — lista krawędzi vs Kruskal — macierz incydencji: p = 0.007018
+      Prim — lista krawędzi vs Kruskal — lista krawędzi: p = 2.392e-06
+      Kruskal — lista sąsiedztwa vs Kruskal — macierz incydencji: p = 0.5382
+      Kruskal — lista sąsiedztwa vs Kruskal — lista krawędzi: p = 0.007018
+      Kruskal — macierz incydencji vs Kruskal — lista krawędzi: p = 0.4821
+========================================================================
+SSSP (DIJKSTRA + BELLMAN–FORD)
+========================================================================
+
+--- time ---
+  Friedman: chi2 = 76.1429, p = 5.3709e-15 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\time.png
+  dijkstra_list: mean = 95.01, avg rank = 1.000 (Dijkstra — lista sąsiedztwa)
+  dijkstra_edge: mean = 596.8, avg rank = 2.600 (Dijkstra — lista krawędzi)
+  bellman_edge: mean = 852, avg rank = 3.300 (Bellman–Ford — lista krawędzi)
+  dijkstra_matrix: mean = 778.3, avg rank = 3.750 (Dijkstra — macierz incydencji)
+  bellman_list: mean = 928.8, avg rank = 4.650 (Bellman–Ford — lista sąsiedztwa)
+  bellman_matrix: mean = 1103, avg rank = 5.700 (Bellman–Ford — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 4.916e-05
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 0.0743
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 1.026e-08
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 2.931e-14
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.001417
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 0.3753
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 0.6505
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 0.01258
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.974
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 0.007018
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 2.392e-06
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 0.8451
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 0.4821
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.2014
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.0007076
+
+--- mem_structure ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\mem_structure.png
+  dijkstra_edge: mean = 5.403e+04, avg rank = 1.500 (Dijkstra — lista krawędzi)
+  bellman_edge: mean = 5.403e+04, avg rank = 1.500 (Bellman–Ford — lista krawędzi)
+  dijkstra_list: mean = 6.676e+04, avg rank = 3.500 (Dijkstra — lista sąsiedztwa)
+  bellman_list: mean = 6.676e+04, avg rank = 3.500 (Bellman–Ford — lista sąsiedztwa)
+  dijkstra_matrix: mean = 8.962e+05, avg rank = 5.500 (Dijkstra — macierz incydencji)
+  bellman_matrix: mean = 8.962e+05, avg rank = 5.500 (Bellman–Ford — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 0.009435
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 0.009435
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 1
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 0.009435
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.009435
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 2.052e-10
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 0.009435
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 1
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 2.052e-10
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 0.009435
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 2.052e-10
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 1
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 0.009435
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.009435
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 2.052e-10
+
+--- mem_total ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\mem_total.png
+  dijkstra_edge: mean = 5.601e+04, avg rank = 1.000 (Dijkstra — lista krawędzi)
+  dijkstra_list: mean = 6.874e+04, avg rank = 2.000 (Dijkstra — lista sąsiedztwa)
+  bellman_edge: mean = 1.085e+05, avg rank = 3.000 (Bellman–Ford — lista krawędzi)
+  bellman_list: mean = 1.213e+05, avg rank = 4.000 (Bellman–Ford — lista sąsiedztwa)
+  dijkstra_matrix: mean = 8.982e+05, avg rank = 5.000 (Dijkstra — macierz incydencji)
+  bellman_matrix: mean = 9.507e+05, avg rank = 6.000 (Bellman–Ford — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 5.88e-06
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 0.5382
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 0.009435
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 2.052e-10
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.5382
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 2.052e-10
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 0.5382
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 0.5382
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.009435
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 5.88e-06
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 4.441e-16
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 0.009435
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 0.009435
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.5382
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 5.88e-06
+
+--- comparisons ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\comparisons.png
+  dijkstra_list: mean = 5392, avg rank = 1.500 (Dijkstra — lista sąsiedztwa)
+  dijkstra_edge: mean = 5392, avg rank = 1.500 (Dijkstra — lista krawędzi)
+  dijkstra_matrix: mean = 1.174e+05, avg rank = 3.000 (Dijkstra — macierz incydencji)
+  bellman_list: mean = 2.187e+05, avg rank = 5.000 (Bellman–Ford — lista sąsiedztwa)
+  bellman_matrix: mean = 2.187e+05, avg rank = 5.000 (Bellman–Ford — macierz incydencji)
+  bellman_edge: mean = 2.187e+05, avg rank = 5.000 (Bellman–Ford — lista krawędzi)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 0.1139
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 1
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 4.936e-08
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 4.936e-08
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 4.936e-08
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 0.1139
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 0.009435
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 0.009435
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.009435
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 4.936e-08
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 4.936e-08
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 4.936e-08
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 1
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 1
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 1
+
+--- edge_accesses ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\edge_accesses.png
+  dijkstra_list: mean = 2702, avg rank = 1.000 (Dijkstra — lista sąsiedztwa)
+  bellman_edge: mean = 2.187e+05, avg rank = 2.000 (Bellman–Ford — lista krawędzi)
+  dijkstra_matrix: mean = 2.214e+05, avg rank = 4.500 (Dijkstra — macierz incydencji)
+  dijkstra_edge: mean = 2.214e+05, avg rank = 4.500 (Dijkstra — lista krawędzi)
+  bellman_list: mean = 2.214e+05, avg rank = 4.500 (Bellman–Ford — lista sąsiedztwa)
+  bellman_matrix: mean = 2.214e+05, avg rank = 4.500 (Bellman–Ford — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 4.936e-08
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 4.936e-08
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 4.936e-08
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 4.936e-08
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.5382
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 1
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 1
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 1
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.0003428
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 1
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 1
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 0.0003428
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 1
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.0003428
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.0003428
+
+--- relaxations ---
+  Friedman: chi2 = 94.6985, p = 6.9104e-19 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\relaxations.png
+  dijkstra_list: mean = 259.7, avg rank = 2.000 (Dijkstra — lista sąsiedztwa)
+  dijkstra_matrix: mean = 259.7, avg rank = 2.000 (Dijkstra — macierz incydencji)
+  dijkstra_edge: mean = 259.7, avg rank = 2.000 (Dijkstra — lista krawędzi)
+  bellman_list: mean = 314.1, avg rank = 4.350 (Bellman–Ford — lista sąsiedztwa)
+  bellman_matrix: mean = 320.1, avg rank = 5.325 (Bellman–Ford — macierz incydencji)
+  bellman_edge: mean = 320.1, avg rank = 5.325 (Bellman–Ford — lista krawędzi)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 1
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 1
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 0.001005
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 2.85e-07
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 2.85e-07
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 1
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 0.001005
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 2.85e-07
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 2.85e-07
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 0.001005
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 2.85e-07
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 2.85e-07
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 0.5665
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.5665
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 1
+
+--- heap_ops ---
+  Friedman: chi2 = 100.0000, p = 5.2851e-20 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\heap_ops.png
+  bellman_list: mean = 0, avg rank = 2.000 (Bellman–Ford — lista sąsiedztwa)
+  bellman_matrix: mean = 0, avg rank = 2.000 (Bellman–Ford — macierz incydencji)
+  bellman_edge: mean = 0, avg rank = 2.000 (Bellman–Ford — lista krawędzi)
+  dijkstra_list: mean = 573.1, avg rank = 5.000 (Dijkstra — lista sąsiedztwa)
+  dijkstra_matrix: mean = 573.1, avg rank = 5.000 (Dijkstra — macierz incydencji)
+  dijkstra_edge: mean = 573.1, avg rank = 5.000 (Dijkstra — lista krawędzi)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 1
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 1
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 5.88e-06
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 5.88e-06
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 5.88e-06
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 1
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 5.88e-06
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 5.88e-06
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 5.88e-06
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 5.88e-06
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 5.88e-06
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 5.88e-06
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 1
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 1
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 1
+
+--- total_ops ---
+  Friedman: chi2 = 98.4907, p = 1.0992e-19 [***]
+  Nemenyi CD = 1.6861
+  CD diagram: C:\Users\Kacper\Documents\sieci\SDiZO_2_REMAKE\analysis\output\cd_diagrams\sssp\total_ops.png
+  dijkstra_list: mean = 8926, avg rank = 1.000 (Dijkstra — lista sąsiedztwa)
+  dijkstra_edge: mean = 2.276e+05, avg rank = 2.000 (Dijkstra — lista krawędzi)
+  dijkstra_matrix: mean = 3.396e+05, avg rank = 3.000 (Dijkstra — macierz incydencji)
+  bellman_edge: mean = 4.376e+05, avg rank = 4.000 (Bellman–Ford — lista krawędzi)
+  bellman_list: mean = 4.403e+05, avg rank = 5.175 (Bellman–Ford — lista sąsiedztwa)
+  bellman_matrix: mean = 4.403e+05, avg rank = 5.825 (Bellman–Ford — macierz incydencji)
+    Pairwise Nemenyi p-values:
+      Dijkstra — lista sąsiedztwa vs Dijkstra — macierz incydencji: p = 0.009435
+      Dijkstra — lista sąsiedztwa vs Dijkstra — lista krawędzi: p = 0.5382
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista sąsiedztwa: p = 2.551e-11
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 5.218e-15
+      Dijkstra — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 5.88e-06
+      Dijkstra — macierz incydencji vs Dijkstra — lista krawędzi: p = 0.5382
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista sąsiedztwa: p = 0.003232
+      Dijkstra — macierz incydencji vs Bellman–Ford — macierz incydencji: p = 2.649e-05
+      Dijkstra — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.5382
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista sąsiedztwa: p = 1.196e-06
+      Dijkstra — lista krawędzi vs Bellman–Ford — macierz incydencji: p = 1.514e-09
+      Dijkstra — lista krawędzi vs Bellman–Ford — lista krawędzi: p = 0.009435
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — macierz incydencji: p = 0.8821
+      Bellman–Ford — lista sąsiedztwa vs Bellman–Ford — lista krawędzi: p = 0.3502
+      Bellman–Ford — macierz incydencji vs Bellman–Ford — lista krawędzi: p = 0.02491

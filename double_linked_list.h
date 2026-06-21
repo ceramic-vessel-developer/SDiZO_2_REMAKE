@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 18.03.2023.
-//
-
 #ifndef SDIZO_1_DOUBLE_LINKED_LIST_H
 #define SDIZO_1_DOUBLE_LINKED_LIST_H
 

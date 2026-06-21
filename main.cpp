@@ -3,6 +3,9 @@
 #include <fstream>
 #include "incidence_matrix.h"
 #include "adjacency_list.h"
+#include "edge_list.h"
+#include "metrics.h"
+#include "graph_builder.h"
 #include "Menu_helper.h"
 
 
@@ -14,6 +17,405 @@ void prim();
 void kruskal();
 void dijkstra();
 void bellman();
+
+long double elapsed_microseconds(LARGE_INTEGER start_time, LARGE_INTEGER end_time, LARGE_INTEGER frequency) {
+    LARGE_INTEGER elapsed_time;
+    elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
+    return static_cast<long double>(elapsed_time.QuadPart) * 1000000 / frequency.QuadPart;
+}
+
+struct BenchmarkResults {
+    long double times[3] = {0, 0, 0};
+    OperationMetrics metrics[3];
+    size_t memory[3] = {0, 0, 0};
+    size_t memory_total[3] = {0, 0, 0};
+};
+
+void write_benchmark_header(std::fstream& f) {
+    f << "size density"
+      << " time_list time_matrix time_edge"
+      << " mem_list mem_matrix mem_edge"
+      << " mem_total_list mem_total_matrix mem_total_edge"
+      << " cmp_list cmp_matrix cmp_edge"
+      << " edge_acc_list edge_acc_matrix edge_acc_edge"
+      << " relax_list relax_matrix relax_edge"
+      << " heap_list heap_matrix heap_edge"
+      << " ops_list ops_matrix ops_edge"
+      << std::endl;
+}
+
+void write_benchmark_row(std::fstream& f, int size, int density, const BenchmarkResults& results) {
+    f << size << ' ' << density;
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.times[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.memory[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.memory_total[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.metrics[i].comparisons;
+    }
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.metrics[i].edge_accesses;
+    }
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.metrics[i].relaxations;
+    }
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.metrics[i].heap_operations;
+    }
+    for (int i = 0; i < 3; ++i) {
+        f << ' ' << results.metrics[i].total_operations();
+    }
+    f << std::endl;
+}
+
+void finalize_benchmark_results(BenchmarkResults& results, int number_of_tests) {
+    for (int i = 0; i < 3; ++i) {
+        results.times[i] /= number_of_tests;
+        results.metrics[i].divide(number_of_tests);
+    }
+}
+
+void sample_memory(
+    BenchmarkResults& results,
+    int size,
+    int density,
+    bool directed,
+    BenchmarkAlgorithm algo,
+    int number_of_tests) {
+    size_t mem_sum[3] = {0, 0, 0};
+    size_t mem_total_sum[3] = {0, 0, 0};
+
+    for (int k = 0; k < number_of_tests; ++k) {
+        const uint32_t seed = benchmark_seed(size, density, k);
+        adjacency_list list(size, density, directed);
+        incidence_matrix matrix(size, density, directed);
+        edge_list edges(size, density, directed);
+        populate_graphs(list, matrix, edges, size, density, directed, seed);
+
+        mem_sum[0] += list.memory_bytes();
+        mem_sum[1] += matrix.memory_bytes();
+        mem_sum[2] += edges.memory_bytes();
+        mem_total_sum[0] += list.total_memory_bytes(algo);
+        mem_total_sum[1] += matrix.total_memory_bytes(algo);
+        mem_total_sum[2] += edges.total_memory_bytes(algo);
+    }
+
+    for (int i = 0; i < 3; ++i) {
+        results.memory[i] = mem_sum[i] / number_of_tests;
+        results.memory_total[i] = mem_total_sum[i] / number_of_tests;
+    }
+}
+
+void run_prim_benchmark() {
+    const int number_of_tests = 100;
+    int sizes[] = {20, 40, 60, 80, 100};
+    int densities[] = {25, 50, 75, 99};
+    LARGE_INTEGER start_time, end_time, frequency;
+    OperationMetrics metrics;
+    std::fstream f;
+    const std::string path = "../txt_files/prim.txt";
+
+    QueryPerformanceFrequency(&frequency);
+    f.open(path, std::ios::out);
+    write_benchmark_header(f);
+    f.close();
+
+    for (int i = 0; i < 5; ++i) {
+        const int size = sizes[i];
+        for (int j = 0; j < 4; ++j) {
+            const int density = densities[j];
+            BenchmarkResults results;
+            sample_memory(results, size, density, false, BenchmarkAlgorithm::Prim, number_of_tests);
+
+            for (int k = 0; k < number_of_tests; ++k) {
+                const uint32_t seed = benchmark_seed(size, density, k);
+                std::cout << "PRIM " << i << ' ' << j << ' ' << k << std::endl;
+
+                {
+                    adjacency_list* list = new adjacency_list(size, density, false);
+                    incidence_matrix matrix(size, density, false);
+                    edge_list edges(size, density, false);
+                    populate_graphs(*list, matrix, edges, size, density, false, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    list->prim(nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[0] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[0].add(metrics);
+                    delete list;
+                }
+
+                {
+                    adjacency_list list(size, density, false);
+                    incidence_matrix* matrix = new incidence_matrix(size, density, false);
+                    edge_list edges(size, density, false);
+                    populate_graphs(list, *matrix, edges, size, density, false, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    matrix->prim(nullptr, nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[1] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[1].add(metrics);
+                    delete matrix;
+                }
+
+                {
+                    adjacency_list list(size, density, false);
+                    incidence_matrix matrix(size, density, false);
+                    edge_list* edges = new edge_list(size, density, false);
+                    populate_graphs(list, matrix, *edges, size, density, false, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    edges->prim(nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[2] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[2].add(metrics);
+                    delete edges;
+                }
+            }
+
+            finalize_benchmark_results(results, number_of_tests);
+            f.open(path, std::ios::app);
+            write_benchmark_row(f, size, density, results);
+            f.close();
+        }
+    }
+}
+
+void run_kruskal_benchmark() {
+    const int number_of_tests = 100;
+    int sizes[] = {20, 40, 60, 80, 100};
+    int densities[] = {25, 50, 75, 99};
+    LARGE_INTEGER start_time, end_time, frequency;
+    OperationMetrics metrics;
+    std::fstream f;
+    const std::string path = "../txt_files/kruskal.txt";
+
+    QueryPerformanceFrequency(&frequency);
+    f.open(path, std::ios::out);
+    write_benchmark_header(f);
+    f.close();
+
+    for (int i = 0; i < 5; ++i) {
+        const int size = sizes[i];
+        for (int j = 0; j < 4; ++j) {
+            const int density = densities[j];
+            BenchmarkResults results;
+            sample_memory(results, size, density, false, BenchmarkAlgorithm::Kruskal, number_of_tests);
+
+            for (int k = 0; k < number_of_tests; ++k) {
+                const uint32_t seed = benchmark_seed(size, density, k);
+                std::cout << "KRUSKAL " << i << ' ' << j << ' ' << k << std::endl;
+
+                {
+                    adjacency_list* list = new adjacency_list(size, density, false);
+                    incidence_matrix matrix(size, density, false);
+                    edge_list edges(size, density, false);
+                    populate_graphs(*list, matrix, edges, size, density, false, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    list->kruskal(nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[0] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[0].add(metrics);
+                    delete list;
+                }
+
+                {
+                    adjacency_list list(size, density, false);
+                    incidence_matrix* matrix = new incidence_matrix(size, density, false);
+                    edge_list edges(size, density, false);
+                    populate_graphs(list, *matrix, edges, size, density, false, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    matrix->kruskal(nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[1] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[1].add(metrics);
+                    delete matrix;
+                }
+
+                {
+                    adjacency_list list(size, density, false);
+                    incidence_matrix matrix(size, density, false);
+                    edge_list* edges = new edge_list(size, density, false);
+                    populate_graphs(list, matrix, *edges, size, density, false, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    edges->kruskal(nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[2] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[2].add(metrics);
+                    delete edges;
+                }
+            }
+
+            finalize_benchmark_results(results, number_of_tests);
+            f.open(path, std::ios::app);
+            write_benchmark_row(f, size, density, results);
+            f.close();
+        }
+    }
+}
+
+void run_dijkstra_benchmark() {
+    const int number_of_tests = 100;
+    int sizes[] = {20, 40, 60, 80, 100};
+    int densities[] = {25, 50, 75, 99};
+    LARGE_INTEGER start_time, end_time, frequency;
+    OperationMetrics metrics;
+    std::fstream f;
+    const std::string path = "../txt_files/dijkstra.txt";
+
+    QueryPerformanceFrequency(&frequency);
+    f.open(path, std::ios::out);
+    write_benchmark_header(f);
+    f.close();
+
+    for (int i = 0; i < 5; ++i) {
+        const int size = sizes[i];
+        for (int j = 0; j < 4; ++j) {
+            const int density = densities[j];
+            BenchmarkResults results;
+            sample_memory(results, size, density, true, BenchmarkAlgorithm::Dijkstra, number_of_tests);
+
+            for (int k = 0; k < number_of_tests; ++k) {
+                const uint32_t seed = benchmark_seed(size, density, k);
+                const int source = benchmark_source(size, density, k);
+                std::cout << "DIJKSTRA " << i << ' ' << j << ' ' << k << std::endl;
+
+                {
+                    adjacency_list* list = new adjacency_list(size, density, true);
+                    incidence_matrix matrix(size, density, true);
+                    edge_list edges(size, density, true);
+                    populate_graphs(*list, matrix, edges, size, density, true, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    list->dijkstra(source, 0, nullptr, nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[0] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[0].add(metrics);
+                    delete list;
+                }
+
+                {
+                    adjacency_list list(size, density, true);
+                    incidence_matrix* matrix = new incidence_matrix(size, density, true);
+                    edge_list edges(size, density, true);
+                    populate_graphs(list, *matrix, edges, size, density, true, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    matrix->dijkstra(source, 0, nullptr, nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[1] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[1].add(metrics);
+                    delete matrix;
+                }
+
+                {
+                    adjacency_list list(size, density, true);
+                    incidence_matrix matrix(size, density, true);
+                    edge_list* edges = new edge_list(size, density, true);
+                    populate_graphs(list, matrix, *edges, size, density, true, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    edges->dijkstra(source, 0, nullptr, nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[2] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[2].add(metrics);
+                    delete edges;
+                }
+            }
+
+            finalize_benchmark_results(results, number_of_tests);
+            f.open(path, std::ios::app);
+            write_benchmark_row(f, size, density, results);
+            f.close();
+        }
+    }
+}
+
+void run_bellman_benchmark() {
+    const int number_of_tests = 100;
+    int sizes[] = {20, 40, 60, 80, 100};
+    int densities[] = {25, 50, 75, 99};
+    LARGE_INTEGER start_time, end_time, frequency;
+    OperationMetrics metrics;
+    std::fstream f;
+    const std::string path = "../txt_files/bellman.txt";
+
+    QueryPerformanceFrequency(&frequency);
+    f.open(path, std::ios::out);
+    write_benchmark_header(f);
+    f.close();
+
+    for (int i = 0; i < 5; ++i) {
+        const int size = sizes[i];
+        for (int j = 0; j < 4; ++j) {
+            const int density = densities[j];
+            BenchmarkResults results;
+            sample_memory(results, size, density, true, BenchmarkAlgorithm::BellmanFord, number_of_tests);
+
+            for (int k = 0; k < number_of_tests; ++k) {
+                const uint32_t seed = benchmark_seed(size, density, k);
+                const int source = benchmark_source(size, density, k);
+                std::cout << "BELLMAN " << i << ' ' << j << ' ' << k << std::endl;
+
+                {
+                    adjacency_list* list = new adjacency_list(size, density, true);
+                    incidence_matrix matrix(size, density, true);
+                    edge_list edges(size, density, true);
+                    populate_graphs(*list, matrix, edges, size, density, true, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    list->bellman_ford(source, 0, nullptr, nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[0] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[0].add(metrics);
+                    delete list;
+                }
+
+                {
+                    adjacency_list list(size, density, true);
+                    incidence_matrix* matrix = new incidence_matrix(size, density, true);
+                    edge_list edges(size, density, true);
+                    populate_graphs(list, *matrix, edges, size, density, true, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    matrix->bellman_ford(source, 0, nullptr, nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[1] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[1].add(metrics);
+                    delete matrix;
+                }
+
+                {
+                    adjacency_list list(size, density, true);
+                    incidence_matrix matrix(size, density, true);
+                    edge_list* edges = new edge_list(size, density, true);
+                    populate_graphs(list, matrix, *edges, size, density, true, seed);
+                    metrics.reset();
+                    QueryPerformanceCounter(&start_time);
+                    edges->bellman_ford(source, 0, nullptr, nullptr, false, &metrics);
+                    QueryPerformanceCounter(&end_time);
+                    results.times[2] += elapsed_microseconds(start_time, end_time, frequency);
+                    results.metrics[2].add(metrics);
+                    delete edges;
+                }
+            }
+
+            finalize_benchmark_results(results, number_of_tests);
+            f.open(path, std::ios::app);
+            write_benchmark_row(f, size, density, results);
+            f.close();
+        }
+    }
+}
 
 int main() {
     int choice;
@@ -212,265 +614,19 @@ void research(){
 }
 
 void prim(){
-    const int number_of_tests = 100;
-    int sizes []= {20,40,60,80,100};
-    int densities[] = {25,50,75,99};
-    int size,density;
-    long double times[] = {0,0};
-    long double elapsed_time_double;
-    LARGE_INTEGER start_time, end_time, elapsed_time, frequency;
-    std::fstream f;
-    std::string path = "../txt_files/prim.txt";
-    adjacency_list* list;
-    incidence_matrix* matrix;
-
-    QueryPerformanceFrequency(&frequency);
-    f.open(path,std::ios::out);
-    f.close();
-
-    for (int i = 0; i < 5; ++i) {
-        size = sizes[i];
-        for (int j = 0; j < 4; ++j) {
-            density = densities[j];
-            for (int k = 0; k < number_of_tests; ++k) {
-                std::cout<< "PRIM LIST " << i << ' '<< j <<' '<< k << std::endl;
-                list = new adjacency_list(size,density,false);
-                list->generate_graph(size);
-                QueryPerformanceCounter(&start_time);
-                list->prim();
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in nanoseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete list;
-                times[0] += elapsed_time_double;
-            }
-            times[0] = times[0]/number_of_tests;
-            for (int k = 0; k < number_of_tests; ++k) {
-                std::cout<< "PRIM MATRIX " << i << ' '<< j <<' '<< k << std::endl;
-                matrix = new incidence_matrix(size,density,false);
-                matrix->generate_matrix(size);
-
-                QueryPerformanceCounter(&start_time);
-                matrix->prim();
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in nanoseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete matrix;
-                times[1] += elapsed_time_double;
-            }
-            times[1] = times[1]/number_of_tests;
-            f.open(path,std::ios::app);
-            f << size << ' ' << density<< ' ' << times[0] << ' ' << times[1] << std::endl;
-            f.close();
-        }
-    }
+    run_prim_benchmark();
 }
 
 void kruskal(){
-    const int number_of_tests = 100;
-    int sizes []= {20,40,60,80,100};
-    int densities[] = {25,50,75,99};
-    int size,density;
-    long double times[] = {0,0};
-    long double elapsed_time_double;
-    LARGE_INTEGER start_time, end_time, elapsed_time, frequency;
-    std::fstream f;
-    std::string path = "../txt_files/kruskal.txt";
-    adjacency_list* list;
-    incidence_matrix* matrix;
-
-    QueryPerformanceFrequency(&frequency);
-    f.open(path,std::ios::out);
-    f.close();
-
-    for (int i = 0; i < 5; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            size = sizes[i];
-            density = densities[j];
-            for (int k = 0; k < number_of_tests; ++k) {
-                std::cout<< "KRUSKAL LIST " << i << ' '<< j <<' '<< k << std::endl;
-                list = new adjacency_list(size,density,false);
-                list->generate_graph(size);
-
-                QueryPerformanceCounter(&start_time);
-                list->kruskal();
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in microseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete list;
-                times[0] += elapsed_time_double;
-            }
-            times[0] = times[0]/number_of_tests;
-            for (int k = 0; k < number_of_tests; ++k) {
-                matrix = new incidence_matrix(size,density,false);
-                std::cout<< "KRUSKAL MATRIX " << i << ' '<< j <<' '<< k << std::endl;
-                matrix->generate_matrix(size);
-
-                QueryPerformanceCounter(&start_time);
-                matrix->kruskal();
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in microseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete matrix;
-                times[1] += elapsed_time_double;
-            }
-            times[1] = times[1]/number_of_tests;
-            f.open(path,std::ios::app);
-            f << size << ' ' << density<< ' ' << times[0] << ' ' << times[1] << std::endl;
-            f.close();
-        }
-    }
-
+    run_kruskal_benchmark();
 }
 
 void dijkstra(){
-    const int number_of_tests = 100;
-    int sizes []= {20,40,60,80,100};
-    int densities[] = {25,50,75,99};
-    int size,density, start, end;
-    long double times[] = {0,0};
-    long double elapsed_time_double;
-    LARGE_INTEGER start_time, end_time, elapsed_time, frequency;
-    std::fstream f;
-    std::string path = "../txt_files/dijkstra.txt";
-    adjacency_list* list;
-    incidence_matrix* matrix;
-
-    QueryPerformanceFrequency(&frequency);
-    f.open(path,std::ios::out);
-    f.close();
-
-    for (int i = 0; i < 5; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            size = sizes[i];
-            density = densities[j];
-            for (int k = 0; k < number_of_tests; ++k) {
-                list = new adjacency_list(size,density,true);
-                std::cout<< "Disjkstra LIST " << i << ' '<< j <<' '<< k << std::endl;
-                list->generate_graph(size);
-                start = rand()%size;
-                end = rand()%size;
-
-                QueryPerformanceCounter(&start_time);
-                list->dijkstra(start,end);
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in microseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete list;
-                times[0] += elapsed_time_double;
-            }
-            times[0] = times[0]/number_of_tests;
-            for (int k = 0; k < number_of_tests; ++k) {
-                matrix = new incidence_matrix(size,density,true);
-                matrix->generate_matrix(size);
-                std::cout<< "Disjkstra MATRIX " << i << ' '<< j <<' '<< k << std::endl;
-                start = rand()%size;
-                end = rand()%size;
-
-                QueryPerformanceCounter(&start_time);
-                matrix->dijkstra(start,end);
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in microseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete matrix;
-                times[1] += elapsed_time_double;
-            }
-            times[1] = times[1]/number_of_tests;
-            f.open(path,std::ios::app);
-            f << size << ' ' << density<< ' ' << times[0] << ' ' << times[1] << std::endl;
-            f.close();
-        }
-    }
-
-
+    run_dijkstra_benchmark();
 }
 
 void bellman(){
-    const int number_of_tests = 100;
-    int sizes []= {20,40,60,80,100};
-    int densities[] = {25,50,75,99};
-    int size,density, start, end;
-    long double times[] = {0,0};
-    long double elapsed_time_double;
-    LARGE_INTEGER start_time, end_time, elapsed_time, frequency;
-    std::fstream f;
-    std::string path = "../txt_files/bellman.txt";
-    adjacency_list* list;
-    incidence_matrix* matrix;
-
-    QueryPerformanceFrequency(&frequency);
-    f.open(path,std::ios::out);
-    f.close();
-
-    for (int i = 0; i < 5; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            size = sizes[i];
-            density = densities[j];
-            for (int k = 0; k < number_of_tests; ++k) {
-                list = new adjacency_list(size,density,true);
-                std::cout<< "Bellman LIST " << i << ' '<< j <<' '<< k << std::endl;
-                list->generate_graph(size);
-                start = rand()%size;
-                end = rand()%size;
-
-                QueryPerformanceCounter(&start_time);
-                list->bellman_ford(start,end);
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in microseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete list;
-                times[0] += elapsed_time_double;
-            }
-            times[0] = times[0]/number_of_tests;
-            for (int k = 0; k < number_of_tests; ++k) {
-                matrix = new incidence_matrix(size,density, true);
-                matrix->generate_matrix(size);
-                std::cout<< "Bellman MATRIX " << i << ' '<< j <<' '<< k << std::endl;
-
-                start = rand()%size;
-                end = rand()%size;
-
-                QueryPerformanceCounter(&start_time);
-                matrix->bellman_ford(start,end);
-                QueryPerformanceCounter(&end_time);
-
-                elapsed_time.QuadPart = end_time.QuadPart - start_time.QuadPart;
-                elapsed_time_double = static_cast<long double>(elapsed_time.QuadPart);
-                elapsed_time_double *= 1000000; // result in microseconds
-                elapsed_time_double /= frequency.QuadPart;
-                delete matrix;
-                times[1] += elapsed_time_double;
-            }
-            times[1] = times[1]/number_of_tests;
-            f.open(path,std::ios::app);
-            f << size << ' ' << density<< ' ' << times[0] << ' ' << times[1] << std::endl;
-            f.close();
-        }
-    }
-
-
-
+    run_bellman_benchmark();
 }
 
 

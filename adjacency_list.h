@@ -1,15 +1,13 @@
-//
-// Created by kacpe on 31.05.2023.
-//
-
 #ifndef SDIZO_2_ADJACENCY_LIST_H
 #define SDIZO_2_ADJACENCY_LIST_H
 
 
 #include <string>
 #include <vector>
+#include <cstddef>
 #include "double_linked_list.h"
 #include "kruskal_edge.h"
+#include "metrics.h"
 
 class adjacency_list {
 private:
@@ -36,20 +34,29 @@ public:
     int are_connected(int start,int end);
     void display_lists();
 
-    void prim(int** parent_p = nullptr,bool print = false);
-    void kruskal(kruskal_edge*** mst_p = nullptr,bool print = false);
-    void dijkstra(int source, int end,int** parent_p = nullptr,int** distance_p = nullptr, bool print = false);
-    void bellman_ford(int source, int end,int** parent_p = nullptr,int** distance_p = nullptr, bool print = false);
+    void prim(int** parent_p = nullptr, bool print = false, OperationMetrics* metrics = nullptr);
+    void kruskal(kruskal_edge*** mst_p = nullptr, bool print = false, OperationMetrics* metrics = nullptr);
+    void dijkstra(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
+                  OperationMetrics* metrics = nullptr);
+    bool bellman_ford(int source, int end, int** parent_p = nullptr, int** distance_p = nullptr, bool print = false,
+                      OperationMetrics* metrics = nullptr);
 
     void print_dijkstra(int source, int end);
     void printPrim();
     void printKruskal();
     void print_bellman_ford(int source, int end);
 
-    void unionSets(Subset **subsets, int x, int y);
-    int findSet(Subset **subsets, int i);
+    void unionSets(Subset **subsets, int x, int y, OperationMetrics* metrics = nullptr);
+    int findSet(Subset **subsets, int i, OperationMetrics* metrics = nullptr);
 
     void generate_graph(int vertices);
+
+    bool has_negative_weights() const;
+
+    int getNumVertices() const;
+    int getNumEdges() const;
+    size_t memory_bytes() const;
+    size_t total_memory_bytes(BenchmarkAlgorithm algo) const;
 
 };
 

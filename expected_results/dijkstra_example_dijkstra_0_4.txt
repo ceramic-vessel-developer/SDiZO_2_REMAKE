@@ -1,0 +1,11 @@
+graph: dijkstra_example.txt
+directed: true
+algorithm: dijkstra
+source: 0
+target: 4
+note: MACIERZ, LISTA and LISTA KRAWEDZI should produce the same result.
+
+[Expected output]
+Shortest path from source to vertex 4:
+Distance: 5
+Path: 0 2 4

@@ -1,0 +1,9 @@
+graph: neg_cycle.txt
+directed: true
+algorithm: dijkstra
+source: 0
+target: 2
+note: MACIERZ, LISTA and LISTA KRAWEDZI should produce the same result.
+
+[Expected output]
+Algorytm Dijkstry nie obsluguje ujemnych wag. Uzyj Bellmana-Forda.

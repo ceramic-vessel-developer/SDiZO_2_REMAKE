@@ -1,7 +1,3 @@
-//
-// Created by kacpe on 02.06.2023.
-//
-
 #ifndef SDIZO_2_PRIMVERTEX_H
 #define SDIZO_2_PRIMVERTEX_H
 

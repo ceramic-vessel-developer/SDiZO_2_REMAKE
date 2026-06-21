@@ -1,0 +1,11 @@
+graph: bellman_example.txt
+directed: true
+algorithm: bellman
+source: 0
+target: 3
+note: MACIERZ, LISTA and LISTA KRAWEDZI should produce the same result.
+
+[Expected output]
+Shortest path from source to vertex 3:
+Distance: 5
+Path: 0 1 2 3
